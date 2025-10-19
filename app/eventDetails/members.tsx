@@ -46,7 +46,7 @@ const Members = () => {
 
   const fetchRequests = async () => {
     const url = apiEndpoints.eventPost.getEventRequests.replace(
-      ":eventId",
+      "{eventId}",
       eventId
     );
 

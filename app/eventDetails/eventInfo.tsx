@@ -53,21 +53,21 @@ const EventInfo = () => {
 
   const id = useEventPostDetailsStore((state) => state.id);
   const eventPlan = useEventPostDetailsStore(
-    (state) => state.eventPostDetails.eventPlan
+    (state) => state.eventPlan
   );
   const meetingPoint = useEventPostDetailsStore(
-    (state) => state.eventPostDetails.meetingPoint
+    (state) => state.meetingPoint
   );
   const destination = useEventPostDetailsStore((state) => state.destination);
   const departureDate = useEventPostDetailsStore(
     (state) => state.departureDate
   );
   const transportMode = useEventPostDetailsStore(
-    (state) => state.eventPostDetails.transportMode
+    (state) => state.transportMode
   );
   const optOutDate = useEventPostDetailsStore((state) => state.optOutDate);
   const returnDate = useEventPostDetailsStore(
-    (state) => state.eventPostDetails.returnDate
+    (state) => state.returnDate
   );
   const isEditAllowed = useEventPostDetailsStore((state) => state.editAllowed);
 
@@ -100,14 +100,13 @@ const EventInfo = () => {
 
     try {
       const url = apiEndpoints.eventPost.updateEventPostDetails.replace(
-        ":postId",
+        "{postId}",
         id
       );
 
       const data = {
         departureDate: formData.departureDate,
         optOutDate: formData.optOutDate,
-        eventPostDetails: {
           returnDate: formData.returnDate,
           meetingPoint:
             formData.meetingPoint.latitude &&
@@ -115,24 +114,24 @@ const EventInfo = () => {
             formData.meetingPoint,
           transportMode: formData.transportMode,
           eventPlan: formData.eventPlan,
-        },
       };
 
       const response = await patchApi(url, data);
 
+      // check to store eventpostdetails
       if (response.status === 200) {
         // Update local state after successful API call
         useEventPostDetailsStore.setState((state) => ({
           ...state,
           departureDate: formData.departureDate,
           optOutDate: formData.optOutDate,
-          eventPostDetails: {
-            ...state.eventPostDetails,
+          // eventPostDetails: {
+            // ...state.eventPostDetails,
             returnDate: formData.returnDate,
             meetingPoint: formData.meetingPoint,
             transportMode: formData.transportMode,
             eventPlan: formData.eventPlan,
-          },
+          // },
         }));
 
         setDataHasEdited(false);

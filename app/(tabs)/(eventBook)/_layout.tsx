@@ -5,8 +5,11 @@ import { View, Text } from "react-native";
 import Upcoming from "./upcoming";
 import Archive from "./archive";
 import { NavigationContainer } from "@react-navigation/native";
+import React from "react";
+import EnhancedTabBar from "@/components/navigation/EnhancedTabBar";
 
 const Tab = createMaterialTopTabNavigator();
+
 
 const EventBookLayout = () => {
   return (
@@ -14,8 +17,9 @@ const EventBookLayout = () => {
       <View className="bg-feather-beige px-6 pt-8 pb-2">
         <Text className="font-poppinsSemiBold text-2xl">Event Book</Text>
       </View>
-      <Tab.Navigator screenOptions={{
-        
+      <Tab.Navigator 
+        tabBar={(props) => <EnhancedTabBar {...props} />}
+        screenOptions={{
           tabBarStyle: {
             justifyContent: "space-evenly",
             width: "100%",

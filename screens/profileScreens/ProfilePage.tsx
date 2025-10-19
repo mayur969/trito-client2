@@ -155,10 +155,8 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
 
   const openChat = async () => {
     try {
-      const url = apiEndpoints.chats.createChatGroup;
-      const response = await postApi(url, {
-        userName: username,
-      });
+      const url = apiEndpoints.chats.createChatGroup.replace("{username}", username);
+      const response = await postApi(url, {});
 
       if (response.status === 200) {
         // add group to groups
@@ -218,10 +216,10 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
         const uri =
           profile === "searched"
             ? apiEndpoints.socialPost.userSocialPosts.replace(
-                ":userName",
+                "{userName}",
                 username
               )
-            : apiEndpoints.socialPost.userSocialPosts.replace("/:userName", "");
+            : apiEndpoints.socialPost.userSocialPosts.replace("/{userName}", "");
 
         const response = await getApi(uri, null, {
           page: pageNum,

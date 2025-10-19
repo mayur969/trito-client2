@@ -234,9 +234,9 @@ const HomeScreen = () => {
   const renderItem = useCallback(
     ({ item }: { item: ISocialPost | { type: "ad"; id: string } }) => {
       // console.log(item)
-      if ("type" in item && item.type === "ad") {
-        return <NativeComponent />;
-      }
+      // if ("type" in item && item.type === "ad") {
+      //   return <NativeComponent />;
+      // }
 
       return (
         <SocialPostCard

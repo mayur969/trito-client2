@@ -127,7 +127,7 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
         // }
 
         const endpoint = apiEndpoints.socialPost.getReactedUsersForPost.replace(
-          ":socialPostId",
+          "{socialPostId}",
           postId
         );
         

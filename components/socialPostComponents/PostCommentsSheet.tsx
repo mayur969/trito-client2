@@ -127,7 +127,7 @@ const PostCommentsSheet = ({
         }
 
         const endpoint = apiEndpoints.socialPost.getPostComments.replace(
-          ":socialPostId",
+          "{socialPostId}",
           postId
         );
 
@@ -193,7 +193,7 @@ const PostCommentsSheet = ({
 
     try {
       const endpoint = apiEndpoints.socialPost.postComment.replace(
-        ":socialPostId",
+        "{socialPostId}",
         postId
       );
 
@@ -217,7 +217,7 @@ const PostCommentsSheet = ({
           onPress: async () => {
             try {
               const endpoint = apiEndpoints.socialPost.deleteComment.replace(
-                ":socialPostId",
+                "{commentId}",
                 postId
               );
 

@@ -125,13 +125,13 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
         let endpoint = "";
         switch (relationshipType) {
           case "Friends":
-            endpoint = apiEndpoints.user.getFriends.replace(":userName", username);
+            endpoint = apiEndpoints.user.getFriends.replace("{userName}", username);
             break;
           case "Followers":
-            endpoint = apiEndpoints.user.getFollowers.replace(":userName", username);
+            endpoint = apiEndpoints.user.getFollowers.replace("{userName}", username);
             break;
           case "Following":
-            endpoint = apiEndpoints.user.getFollowing.replace(":userName", username);
+            endpoint = apiEndpoints.user.getFollowing.replace("{userName}", username);
             break;
         }
 

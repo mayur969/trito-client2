@@ -53,7 +53,7 @@ const UserProfile = () => {
     setError(null);
     setIsBlockedByUser(false);
 
-    const url = apiEndpoints.user.userProfile.replace(":userName", userName);
+    const url = apiEndpoints.user.userProfile.replace("{userName}", userName);
 
     try {
       const response: ApiResponse = await getApi(url);

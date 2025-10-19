@@ -107,7 +107,7 @@ const SocialPostCard: FunctionComponent<SocialPost> = memo(({
     setIsLiked((prev) => !prev);
     try {
       const url = apiEndpoints.socialPost.socialPostActions.replace(
-        ":socialPostId",
+        "{socialPostId}",
         post._id
       );
       postApi(url, { action: "like" });
@@ -122,7 +122,7 @@ const SocialPostCard: FunctionComponent<SocialPost> = memo(({
     setIsDisliked((prev) => !prev);
     try {
       const url = apiEndpoints.socialPost.socialPostActions.replace(
-        ":socialPostId",
+        "{socialPostId}",
         post._id
       );
       postApi(url, { action: "dislike" });
@@ -180,7 +180,7 @@ const SocialPostCard: FunctionComponent<SocialPost> = memo(({
   const deletePost = async (id: string) => {
     try {
       const url = apiEndpoints.socialPost.deletePost.replace(
-        ":socialPostId",
+        "{socialPostId}",
         id
       );
       const response = await deleteApi(url, {});

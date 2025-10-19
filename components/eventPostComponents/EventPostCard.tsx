@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { FunctionComponent } from "react";
+import { FunctionComponent, useEffect } from "react";
 import { View, Text, Image, TouchableOpacity, Alert } from "react-native";
 import { dateToString, timeTostring } from "@/utils/transform";
 import { useCountdown } from "@/hooks/useCountDown";
@@ -29,7 +29,7 @@ interface HostUser {
 }
 
 interface EventPostData {
-  _id: string | undefined;
+  id: string | undefined;
   eventName: string;
   eventType: string;
   groupSize: number;
@@ -62,6 +62,10 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
     : "";
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
+  useEffect(()=> {
+    console.log(postData)
+  }, [])
+
   const eventPostAction = async (action: string) => {
     if (!isLoggedIn) {
       router.push("/(auth)/signIn");
@@ -81,7 +85,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
             try {
               const response = await postApi(
                 apiEndpoints.eventPost.eventPostAction,
-                { eventId: postData.eventPostData._id, action }
+                { eventId: postData.eventPostData.id, action }
               );
               if (response.status === 200) {
                 if (onActionComplete) {
@@ -106,7 +110,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
       switch (action) {
         case "join":
           response = await postApi(apiEndpoints.eventPost.eventPostAction, {
-            eventId: postData.eventPostData._id,
+            eventId: postData.eventPostData.id,
             action,
           });
           break;
@@ -118,7 +122,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
           }
           const location = await getCurrentLocation();
           response = await postApi(apiEndpoints.eventPost.eventPostAction, {
-            eventId: postData.eventPostData._id,
+            eventId: postData.eventPostData.id,
             action,
             location: {
               latitude: location.lat,
@@ -312,7 +316,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
           {page !== "details" && (
             <TouchableOpacity
               onPress={() =>
-                router.push(`/eventDetails/${postData.eventPostData._id}`)
+                router.push(`/eventDetails/${postData.eventPostData.id}`)
               }
               className="bg-yellow-warm rounded-full py-2 px-5 flex-row items-center shadow-sm"
             >

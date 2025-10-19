@@ -39,7 +39,7 @@ const Edit = () => {
   const handleEdit = async () => {
     try {
       const uri = apiEndpoints.socialPost.editPost.replace(
-        ":socialPostId",
+        "{socialPostId}",
         postId
       );
       

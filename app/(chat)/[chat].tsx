@@ -97,7 +97,7 @@ const Chat = () => {
     async (pageNum: number) => {
       try {
         setIsLoading(true);
-        const url = apiEndpoints.chats.getChats.replace(":id", chatId);
+        const url = apiEndpoints.chats.getChats.replace("{chatGroupId}", chatId);
         const res = await getApi(url, null, { page: pageNum });
         const newMessages = res.data.chats;
         setHasMore(res.data.hasMore);

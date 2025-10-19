@@ -1,13 +1,6 @@
 import EventPostCard from "@/components/eventPostComponents/EventPostCard";
 import { router } from "expo-router";
-import {
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  memo,
-  useRef,
-} from "react";
+import { useEffect, useState, useCallback, useMemo, memo, useRef } from "react";
 import { Text, TouchableOpacity, View, FlatList } from "react-native";
 import { getApi } from "@/services/ApiService";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -19,14 +12,14 @@ interface Destination {
   latitude: number;
   longitude: number;
 }
-interface HostUser{
+interface HostUser {
   username: string;
-  name:string;
+  name: string;
   profileImg: string;
 }
 
 interface EventPostData {
-  _id: string;
+  id: string;
   eventName: string;
   eventType: string;
   groupSize: number;
@@ -39,7 +32,7 @@ interface EventPostData {
 }
 
 interface EventPost {
-  status: string; 
+  status: string;
   eventPostData: EventPostData;
 }
 
@@ -70,58 +63,74 @@ const EventCardItem = memo(({ item }: { item: EventPost }) => (
 const Upcoming = () => {
   const [eventPosts, setEventPosts] = useState<EventPost[]>([]);
   const [loading, setLoading] = useState(false);
+  const [cursorPoint, setCursorPoint] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const isLoadingRef = useRef(false);
 
   const fetchEvents = useCallback(
-    async (pageNumber = 1, shouldRefresh = false) => {
-      // Prevent new fetches when already loading or when we have no more items
+    async (shouldRefresh = false) => {
+      // Prevent new fetches when already loading
       if (isLoadingRef.current) return;
-      if (pageNumber > 1 && !hasMore) return;
+      
+      // Don't fetch more if we have no more items and it's not a refresh
+      if (!hasMore && !shouldRefresh) return;
 
       try {
         isLoadingRef.current = true;
 
-        if (pageNumber === 1) {
+        if (shouldRefresh) {
+          setRefreshing(true);
+          setCursorPoint(null);
+          setHasMore(true); // Reset hasMore for refresh
+        } else if (cursorPoint === null) {
           setInitialLoading(true);
         } else {
           setLoadingMore(true);
         }
-        setLoading(true);
 
-        // Replace with your actual API endpoint for fetching upcoming events
         const response = await getApi(
           apiEndpoints.eventPost.getUserEventPosts,
           null,
-          { type: "current", page: pageNumber }
+          { type: "current", cursor: shouldRefresh ? null : cursorPoint }
         );
 
-        if (response.data.finalResult) {
-          const newEvents = response.data.finalResult;
+        if (response?.data) {
+          const { data: newEvents, hasMore, nextCursor } = response.data;
+
+          
           if (shouldRefresh) {
             setEventPosts(newEvents);
           } else {
             setEventPosts((prev) => [...prev, ...newEvents]);
           }
-          setHasMore(response.data.hasMore);
+          setHasMore(hasMore);
+          setCursorPoint(nextCursor);
+
         } else {
           setHasMore(false);
+          if (shouldRefresh) setEventPosts([]);
         }
+
       } catch (error) {
+        console.error("Error fetching events:", error);
         setHasMore(false);
+        setCursorPoint(null);
+        // On error, show empty state instead of keeping loading
+        if (cursorPoint === null) {
+          setEventPosts([]);
+        }
       } finally {
         setInitialLoading(false);
-        setLoading(false);
         setLoadingMore(false);
         setRefreshing(false);
         isLoadingRef.current = false;
       }
     },
-    [hasMore]
+    [cursorPoint, hasMore]
   );
 
   useEffect(() => {
@@ -130,31 +139,27 @@ const Upcoming = () => {
 
   const handleRefresh = useCallback(() => {
     if (isLoadingRef.current) return;
-    setRefreshing(true);
-    setPage(1);
-    fetchEvents(1, true);
+    fetchEvents(true);
   }, [fetchEvents]);
 
   const handleLoadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || isLoadingRef.current) return;
-    const nextPage = page + 1;
-    setPage(nextPage);
-    fetchEvents(nextPage);
-  }, [hasMore, page, fetchEvents, loading, loadingMore]);
+     if (isLoadingRef.current || !hasMore || loadingMore) return;
+    fetchEvents();
+  }, [hasMore,fetchEvents,loadingMore]);
 
   const debouncedLoadMore = useMemo(() => {
     let timeoutId: NodeJS.Timeout | null = null;
     return () => {
-      if (isLoadingRef.current || loading || loadingMore || !hasMore) return;
+      if (isLoadingRef.current || loadingMore || !hasMore) return;
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         handleLoadMore();
       }, 500);
     };
-  }, [handleLoadMore]);
+  }, [handleLoadMore, hasMore, loadingMore]);
 
   const keyExtractor = useCallback(
-    (item: EventPost) => item.eventPostData._id,
+    (item: EventPost) => item.eventPostData.id,
     []
   );
 

@@ -25,12 +25,10 @@ interface EventPostState {
   destination: Location;
   hostUser: User;
   members: User[];
-  eventPostDetails: {
     meetingPoint?: Location;
     transportMode: string[];
     eventPlan?: string;
     returnDate?: Date;
-  };
   chatGroup: string;
 
   setEventPostDetailsData: (
@@ -60,12 +58,10 @@ const defaultState: Omit<EventPostState, "setEventPostDetailsData" | "resetEvent
     username: "",
   },
   members: [],
-  eventPostDetails: {
     meetingPoint: undefined,
     transportMode: [""],
     eventPlan: undefined,
     returnDate: undefined,
-  },
   chatGroup:""
 };
 

@@ -73,25 +73,21 @@ interface EventPostData {
 }
 
 interface EventPost {
-  _id: string;
-  eventName: string;
-  eventType: string;
-  groupSize: number;
-  groupComposition: string;
-  destination: {
-    address: string;
-    latitude: number;
-    longitude: number;
-  };
-  hostUser: {
-    name: string;
-    username: string;
-    profileImg: string;
-  };
-  optOutDate: string;
-  departureDate: string;
-  members: number;
-  userStatus: string;
+  id: string;
+  event_name: string;
+  event_type: string;
+  group_size: number;
+  group_composition: string;
+  destination_address: string;
+  latitude: number;
+  longitude: number;
+  host_name: string;
+  host_username: string;
+  host_profileImg: string;
+  opt_out_date: string;
+  departure_date: string;
+  members_count: number;
+  user_status: string;
 }
 
 const Explore = () => {
@@ -183,6 +179,8 @@ const Explore = () => {
 
       const response = await getApi(url, null, params);
 
+      console.log(response.data);
+
       if (response.status === 200) {
         setEvents(response.data);
       } else {
@@ -232,7 +230,7 @@ const Explore = () => {
       try {
         setIsLoading(true);
         const url = apiEndpoints.user.searchProfiles.replace(
-          ":search",
+          "{search}",
           data.search
         );
 
@@ -346,30 +344,30 @@ const Explore = () => {
 
     if (activatedBtn === "event") {
       return events.map((event) => (
-        <View key={event._id} className="px-4 pb-4">
+        <View key={event.id} className="px-4 pb-4">
           <EventPostCard
             postData={{
               eventPostData: {
-                _id: event._id,
-                eventName: event.eventName,
-                eventType: event.eventType,
-                groupSize: event.groupSize,
-                groupComposition: event.groupComposition,
+                id: event.id,
+                eventName: event.event_name,
+                eventType: event.event_type,
+                groupSize: event.group_size,
+                groupComposition: event.group_composition,
                 destination: {
-                  address: event.destination.address || "",
-                  latitude: event.destination.latitude,
-                  longitude: event.destination.longitude,
+                  address: event.destination_address || "",
+                  latitude: event.latitude,
+                  longitude: event.longitude,
                 },
                 hostUser: {
-                  name: event.hostUser.name,
-                  username: event.hostUser.username,
-                  profileImg: event.hostUser.profileImg || "",
+                  name: event.host_name,
+                  username: event.host_username,
+                  profileImg: event.host_profileImg || "",
                 },
-                optOutDate: new Date(event.optOutDate),
-                departureDate: new Date(event.departureDate),
-                members: event.members,
+                optOutDate: new Date(event.opt_out_date),
+                departureDate: new Date(event.departure_date),
+                members: event.members_count,
               },
-              status: event.userStatus,
+              status: event.user_status,
             }}
           />
         </View>

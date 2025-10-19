@@ -180,8 +180,8 @@ api.interceptors.response.use(
   async (response) => {
 
     const newToken = 
-      response.headers["X-Session-Token"] ||
-      response.headers["X-Auth-Token"] ||
+      response.headers["x-session-token"] ||
+      response.headers["x-auth-token"] ||
       response.headers["authorization"];
     
     if (newToken) {

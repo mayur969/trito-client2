@@ -175,7 +175,7 @@ const privacy = () => {
             privacyLevels.limited,
             "Who can follow you"
           )}
-          {renderPrivacyOption(
+          {/* {renderPrivacyOption(
             "comments",
             privacyLevels.all,
             "Who can comment on your posts"
@@ -184,7 +184,7 @@ const privacy = () => {
             "likes_dislikes",
             privacyLevels.all,
             "Who can like or dislike your posts"
-          )}
+          )} */}
         </View>
       )}
 
