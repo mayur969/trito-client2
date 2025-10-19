@@ -1,51 +1,76 @@
-import {
-  createMaterialTopTabNavigator,
-} from "@react-navigation/material-top-tabs";
 import { View, Text } from "react-native";
+import React, { useState } from "react";
+import { useRouter, useSegments } from "expo-router";
+import { PanGestureHandler, State } from "react-native-gesture-handler";
+import EnhancedTabBar from "@/components/navigation/EnhancedTabBar";
 import Upcoming from "./upcoming";
 import Archive from "./archive";
-import { NavigationContainer } from "@react-navigation/native";
-import React from "react";
-import EnhancedTabBar from "@/components/navigation/EnhancedTabBar";
-
-const Tab = createMaterialTopTabNavigator();
-
 
 const EventBookLayout = () => {
+  const router = useRouter();
+  const segments = useSegments();
+  const [activeTab, setActiveTab] = useState("upcoming");
+
+  const handleTabPress = (tabName: string) => {
+    setActiveTab(tabName);
+  };
+
+  const handleSwipeGesture = (event: any) => {
+    const { translationX, state } = event.nativeEvent;
+    
+    if (state === State.END) {
+      const threshold = 50; // Minimum swipe distance
+      
+      if (translationX > threshold && activeTab === "archive") {
+        // Swipe right - go to upcoming
+        setActiveTab("upcoming");
+      } else if (translationX < -threshold && activeTab === "upcoming") {
+        // Swipe left - go to archive
+        setActiveTab("archive");
+      }
+    }
+  };
+
+  // Create mock navigation object for EnhancedTabBar
+  const mockNavigation = {
+    navigate: (routeName: string) => handleTabPress(routeName),
+    emit: () => ({ defaultPrevented: false })
+  };
+
+  // Create mock state for EnhancedTabBar
+  const mockState = {
+    index: activeTab === "upcoming" ? 0 : 1,
+    routes: [
+      { key: "upcoming", name: "upcoming" },
+      { key: "archive", name: "archive" }
+    ]
+  };
+
+  // Create mock descriptors for EnhancedTabBar
+  const mockDescriptors = {
+    upcoming: { options: { title: "Upcoming", tabBarLabel: "Upcoming" } },
+    archive: { options: { title: "Archive", tabBarLabel: "Archive" } }
+  };
+
   return (
-    <NavigationContainer>
+    <View className="flex-1">
       <View className="bg-feather-beige px-6 pt-8 pb-2">
         <Text className="font-poppinsSemiBold text-2xl">Event Book</Text>
       </View>
-      <Tab.Navigator 
-        tabBar={(props) => <EnhancedTabBar {...props} />}
-        screenOptions={{
-          tabBarStyle: {
-            justifyContent: "space-evenly",
-            width: "100%",
-            alignSelf: "center",
-          },
-          tabBarItemStyle: {
-            flex: 1,
-          },
-          tabBarIndicatorStyle: {
-            backgroundColor: "#FFE94E",
-          },
-          tabBarLabelStyle: {
-            textTransform: "capitalize",
-            margin: 0,
-            textAlign: "center",
-            fontWeight: "600",
-            width: "100%",
-          },
-          tabBarContentContainerStyle: {
-            justifyContent: "space-around",
-          },
-        }}>
-        <Tab.Screen name="upcoming" component={Upcoming} />
-        <Tab.Screen name="archive" component={Archive} />
-      </Tab.Navigator>
-    </NavigationContainer>
+      <EnhancedTabBar
+        state={mockState}
+        descriptors={mockDescriptors}
+        navigation={mockNavigation}
+      />
+      <PanGestureHandler
+        onHandlerStateChange={handleSwipeGesture}
+        activeOffsetX={[-20, 20]}
+      >
+        <View className="flex-1">
+          {activeTab === "upcoming" ? <Upcoming /> : <Archive />}
+        </View>
+      </PanGestureHandler>
+    </View>
   );
 };
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Animated } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 
 interface EnhancedTabBarProps {
   state: any;
@@ -15,19 +15,7 @@ const EnhancedTabBar: React.FC<EnhancedTabBarProps> = ({
   style,
 }) => {
   return (
-    <View
-      className="flex-row bg-[#FFFEFA] px-5 py-2 shadow-md"
-      // style={[{
-      //   shadowColor: '#000',
-      //   shadowOffset: {
-      //     width: 0,
-      //     height: 2,
-      //   },
-      //   shadowOpacity: 0.1,
-      //   shadowRadius: 3,
-      //   elevation: 3,
-      // }, style]}
-    >
+    <View className="flex-row bg-[#FFFEFA] px-5 py-2 shadow-md">
       {state.routes.map((route: any, index: number) => {
         const { options } = descriptors[route.key];
         const label =
@@ -54,13 +42,8 @@ const EnhancedTabBar: React.FC<EnhancedTabBarProps> = ({
         return (
           <TouchableOpacity
             key={route.key}
+            className={`flex-1 items-center py-3 px-4 mx-1 rounded-2xl`}
             style={{
-              flex: 1,
-              alignItems: "center",
-              paddingVertical: 12,
-              paddingHorizontal: 16,
-              marginHorizontal: 4,
-              borderRadius: 20,
               backgroundColor: isFocused ? "#FFE94E" : "transparent",
               borderWidth: isFocused ? 0 : 1,
               borderColor: "#E5E5E5",
@@ -76,7 +59,13 @@ const EnhancedTabBar: React.FC<EnhancedTabBarProps> = ({
             onPress={onPress}
             activeOpacity={0.7}
           >
-            <Text className={`text-[14px] capitalize tracking-[0.5px] ${isFocused ? "text-[#1F2937] font-bold" : "text-[#6B7280] font-medium"}`}>
+            <Text
+              className={`text-[14px] capitalize tracking-[0.5px] ${
+                isFocused
+                  ? "text-[#1F2937] font-bold"
+                  : "text-[#6B7280] font-medium"
+              }`}
+            >
               {label}
             </Text>
           </TouchableOpacity>

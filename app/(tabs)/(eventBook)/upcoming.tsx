@@ -62,12 +62,10 @@ const EventCardItem = memo(({ item }: { item: EventPost }) => (
 
 const Upcoming = () => {
   const [eventPosts, setEventPosts] = useState<EventPost[]>([]);
-  const [loading, setLoading] = useState(false);
   const [cursorPoint, setCursorPoint] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const isLoadingRef = useRef(false);
 

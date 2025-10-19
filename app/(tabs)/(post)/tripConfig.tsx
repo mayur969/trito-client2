@@ -380,7 +380,7 @@ const tripConfig = () => {
                   </View>
                 ) : (
                   <Text className="text-base text-gray-500">
-                    Until when can users cancel?
+                    Users can cancel until
                   </Text>
                 )}
               </TouchableOpacity>
