@@ -62,10 +62,6 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
     : "";
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
-  useEffect(()=> {
-    console.log(postData)
-  }, [])
-
   const eventPostAction = async (action: string) => {
     if (!isLoggedIn) {
       router.push("/(auth)/signIn");
