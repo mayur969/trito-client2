@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, Pressable, Modal } from "react-native";
 import { useState, useEffect, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { apiEndpoints } from "@/constants/endPoints";
-import { ApiError, handleApiError, postApi, getApi } from "@/services/ApiService";
+import { ApiError, handleApiError, getApi, putApi } from "@/services/ApiService";
 import { api } from "@/services/axiosService";
 import {
   privacyLevelLabels,
@@ -20,7 +20,7 @@ const privacy = () => {
 
   const { control, watch, getValues, setValue } = useForm<PrivacySettings>({
     defaultValues: {
-      profileView: "friends",
+      profile_view: "friends",
       follow: "network",
       comments: "friends",
       likes_dislikes: "friends",
@@ -31,13 +31,14 @@ const privacy = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await getApi<{ privacyPolicy: PrivacySettings }>(
+      const response = await getApi<PrivacySettings>(
         apiEndpoints.user.getPrivacyPolicy
       );
-      const { profileView, follow, comments, likes_dislikes } = response.data.privacyPolicy;
+
+      const { profile_view, follow, comments, likes_dislikes } = response.data;
 
       const filteredPrivacyData = {
-        profileView,
+        profile_view,
         follow,
         comments,
         likes_dislikes,
@@ -76,7 +77,7 @@ const privacy = () => {
           );
 
           try {
-            await postApi(apiEndpoints.user.setPrivacyPolicy, formData);
+            await putApi(apiEndpoints.user.setPrivacyPolicy, formData);
           } catch (error) {
             const errorMessage = handleApiError(error as ApiError);
             setError(errorMessage);
@@ -166,7 +167,7 @@ const privacy = () => {
       ) : (
         <View className="flex-1">
           {renderPrivacyOption(
-            "profileView",
+            "profile_view",
             privacyLevels.all,
             "Who can see your profile"
           )}

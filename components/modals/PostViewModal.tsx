@@ -8,29 +8,6 @@ import SocialPostCard from "../socialPostComponents/SocialPostCard";
 import { MaterialIcons } from "@expo/vector-icons";
 import { ScrollView } from "react-native-gesture-handler";
 
-interface IUser {
-  username: string;
-  name: string;
-  profileImg?: string;
-}
-interface IFile {
-  key: string;
-  type: string;
-  uri: string;
-}
-interface ISocialPost {
-  _id: string;
-  files: IFile[];
-  caption: string;
-  likes: number;
-  disLikes: number;
-  comments: number;
-  userId: IUser;
-  createdAt: string;
-  isLiked: boolean;
-  isDisliked: boolean;
-}
-
 const PostViewModal = ({
   socialPost,
   visible,

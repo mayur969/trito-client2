@@ -71,18 +71,25 @@ const edit = () => {
           const imageResponse = await axios.get(profileImgData.asset.uri, {
             responseType: "blob",
           });
-          const blob = imageResponse.data;
+
+          const blob = await imageResponse.data;
 
           const contentType = profileImgData.asset.type || "image/jpeg";
 
           // Upload to S3 using signed URL with proper headers
-          await axios.put(response.data.signedUrl, blob, {
+          const uploadResponse = await fetch(response.data.signedUrl, {
+            method: "PUT",
             headers: {
               "Content-Type": contentType,
-              "Content-Length": profileImgData.asset.size.toString(),
             },
-            transformRequest: [(data) => data],
+            body: blob,
           });
+
+          if (!uploadResponse.ok) {
+            throw new Error(
+              `Upload failed with status ${uploadResponse.status}`
+            );
+          }
         } catch (uploadError) {
           await patchApi(apiEndpoints.user.editProfile, {
             removeProfileImg: true,
@@ -121,11 +128,12 @@ const edit = () => {
         </View>
         {hasChanged && (
           <View className="px-4 py-1.5 rounded-full shadow-md bg-yellow-warm">
-            <TouchableOpacity onPress={() =>{
-              updateProfileDetails()
-              router.back(); 
-            } 
-            }>
+            <TouchableOpacity
+              onPress={() => {
+                updateProfileDetails();
+                router.back();
+              }}
+            >
               <Text
                 className="text-feather-beige font-poppins shadow-md text-lg"
                 style={{ includeFontPadding: false }}
@@ -255,9 +263,7 @@ const edit = () => {
             mode="date"
             display="spinner"
             onDateChange={handleDateChange}
-            initialDate={
-              new Date(new Date().setFullYear(new Date().getFullYear() - 16))
-            }
+            initialDate={new Date(new Date().setFullYear(new Date().getFullYear() - 16))}
           />
         </View>
 

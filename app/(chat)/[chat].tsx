@@ -21,7 +21,7 @@ import { isValidUrl } from "@/utils/validations";
 import SocketService from "@/services/SocketService";
 
 interface Message {
-  _id: string;
+  id: string;
   text: string;
   createdAt: string;
   senderUserName: string;
@@ -41,7 +41,7 @@ const Chat = () => {
   const updateUnreadFlag = useChatGroupStore((state) => state.updateUnreadFlag);
   const updateLastMessage = useChatGroupStore((state) => state.updateLastMessage);
 
-  const currentGroup = groups.find((group) => group._id === chatId);
+  const currentGroup = groups.find((group) => group.id === chatId);
   const otherUser = currentGroup?.userIds.find(
     (user) => user.username !== loggedInUser
   );
@@ -79,7 +79,7 @@ const Chat = () => {
 
         if (data.chatGroupId === chatId) {
           const message = {
-            _id: data._id,
+            id: data.id,
             text: data.text,
             createdAt: data.createdAt,
             senderUserName: data.senderUserName,
@@ -268,7 +268,7 @@ const Chat = () => {
         <FlatList
           data={messages}
           renderItem={renderMessage}
-          keyExtractor={(item) => item._id}
+          keyExtractor={(item) => item.id}
           inverted
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}

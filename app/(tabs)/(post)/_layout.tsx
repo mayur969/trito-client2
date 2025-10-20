@@ -1,4 +1,3 @@
-import { NavigationContainer } from "@react-navigation/native";
 import { Stack } from "expo-router";
 
 const TripPostLayout = () => {
@@ -9,7 +8,7 @@ const TripPostLayout = () => {
   };
 
   return (
-    <NavigationContainer>
+    <>
       <Stack initialRouteName="tripConfig" screenOptions={headerOptions}>
         <Stack.Screen
           name="tripConfig"
@@ -21,7 +20,7 @@ const TripPostLayout = () => {
           name="review"
         />
       </Stack>
-    // </NavigationContainer>
+    </>
   );
 };
 

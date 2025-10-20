@@ -60,7 +60,7 @@ interface HostUser {
 }
 
 interface EventPostData {
-  _id: string;
+  id: string;
   eventName: string;
   eventType: string;
   groupSize: number;

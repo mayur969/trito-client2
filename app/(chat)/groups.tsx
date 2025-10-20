@@ -118,7 +118,7 @@ const Groups = () => {
       <TouchableOpacity
         className="flex-row items-center p-4 border-b border-gray-100"
         onPress={() => {
-          goToChat(item._id);
+          goToChat(item.id);
         }}
       >
         <View className="h-14 w-14 relative">
@@ -173,7 +173,7 @@ const Groups = () => {
         <FlatList
           data={filteredGroups}
           renderItem={renderGroupItem}
-          keyExtractor={(item) => item._id}
+          keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View className="flex-1 justify-center items-center py-10">

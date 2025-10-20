@@ -11,33 +11,10 @@ import SocketService from "@/services/SocketService";
 import { NativeComponent } from "@/components/socialPostComponents/NativeAdCard";
 import image from "@/constants/images";
 
-interface IUser {
-  username: string;
-  name: string;
-  profileImg?: string;
-}
-interface IFile {
-  key: string;
-  type: string;
-  uri: string;
-}
-interface ISocialPost {
-  _id: string;
-  files: IFile[];
-  caption: string;
-  likes: number;
-  disLikes: number;
-  comments: number;
-  userId: IUser;
-  createdAt: string;
-  isLiked: boolean;
-  isDisliked: boolean;
-}
-
 const isSocialPost = (
   item: ISocialPost | { type: "ad"; id: string }
 ): item is ISocialPost => {
-  return (item as ISocialPost)._id !== undefined;
+  return (item as ISocialPost).id !== undefined;
 };
 
 const EmptyComponent = memo(() => {
@@ -218,7 +195,7 @@ const HomeScreen = () => {
       return "type" in item && item.type === "ad"
         ? item.id
         : isSocialPost(item)
-        ? item._id
+        ? item.id
         : "";
     },
     []
@@ -226,7 +203,7 @@ const HomeScreen = () => {
 
   // const renderItem = useCallback(
   //   ({ item }: { item: ISocialPost }) => (
-  //     <SocialPostCard post={item} isVisible={visiblePosts.has(item._id)} />
+  //     <SocialPostCard post={item} isVisible={visiblePosts.has(item.id)} />
   //   ),
   //   [visiblePosts]
   // );
@@ -241,7 +218,7 @@ const HomeScreen = () => {
       return (
         <SocialPostCard
           post={item as ISocialPost}
-          isVisible={isSocialPost(item) ? visiblePosts.has(item._id) : false}
+          isVisible={isSocialPost(item) ? visiblePosts.has(item.id) : false}
         />
       );
     },
@@ -255,7 +232,7 @@ const HomeScreen = () => {
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: any[] }) => {
-      setVisiblePosts(new Set(viewableItems.map((item) => item.item._id)));
+      setVisiblePosts(new Set(viewableItems.map((item) => item.item.id)));
     },
     []
   );

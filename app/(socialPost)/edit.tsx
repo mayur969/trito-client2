@@ -29,7 +29,7 @@ const Edit = () => {
     Record<string, { width: number; height: number }>
   >({});
 
-  const postId = useSocialPostEditStore((state) => state._id);
+  const postId = useSocialPostEditStore((state) => state.id);
   const files = useSocialPostEditStore((state) => state.files);
   const caption = useSocialPostEditStore((state) => state.caption);
   const user = useSocialPostEditStore((state) => state.userId);

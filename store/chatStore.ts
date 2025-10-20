@@ -11,14 +11,14 @@ export interface ChatUser {
 }
 
 export interface LastMessage {
-    _id: string;
+    id: string;
     text: string;
     createdAt: string;
     senderUserName: string;
 }
 
 export interface ChatGroup {
-    _id: string;
+    id: string;
     userIds: ChatUser[];
     groupType: "one-one";
     groupName?: string;
@@ -53,9 +53,9 @@ const useChatGroupStore = create<ChatGroupState>()(
                 const existingGroups = get().groups;
 
                 const updatedGroups = newGroups.map((newGroup) => {
-                    const existing = existingGroups.find((g) => g._id === newGroup._id);
+                    const existing = existingGroups.find((g) => g.id === newGroup.id);
                     const isUnread =
-                        existing?.lastMessage?._id !== newGroup.lastMessage?._id;
+                        existing?.lastMessage?.id !== newGroup.lastMessage?.id;
 
                     return {
                         ...newGroup,
@@ -68,14 +68,14 @@ const useChatGroupStore = create<ChatGroupState>()(
 
             addGroup: (group) =>
                 set((state) => {
-                    const filtered = state.groups.filter((g) => g._id !== group._id);
+                    const filtered = state.groups.filter((g) => g.id !== group.id);
                     return { groups: sortByLastMessage([group, ...filtered]) };
                 }),
 
             updateLastMessage: (groupId, message) =>
                 set((state) => {
                     const updatedGroups = state.groups.map((group) =>
-                        group._id === groupId ? { ...group, lastMessage: message } : group
+                        group.id === groupId ? { ...group, lastMessage: message } : group
                     );
                     return { groups: sortByLastMessage(updatedGroups) };
                 }),
@@ -83,7 +83,7 @@ const useChatGroupStore = create<ChatGroupState>()(
             updateUnreadFlag: (groupId, unread) =>
                 set((state) => {
                     const updatedGroups = state.groups.map((group) =>
-                        group._id === groupId ? { ...group, unreadMsg: unread } : group
+                        group.id === groupId ? { ...group, unreadMsg: unread } : group
                     );
                     return { groups: updatedGroups };
                 }),

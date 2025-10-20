@@ -1,5 +1,5 @@
 export type PrivacySettings = {
-    profileView: string;
+    profile_view: string;
     follow: string;
     comments: string;
     likes_dislikes: string;

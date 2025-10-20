@@ -20,7 +20,7 @@ const Profile = () => {
   const resetUserData = useUserStore((state) => state.resetUserData);
 
   const getUserData = useCallback(async () => {
-    const url = apiEndpoints.user.userProfile.replace("{userName}", "");
+    const url = apiEndpoints.user.userProfile.replace("/{userName}", "");
 
     try {
       resetUserData();

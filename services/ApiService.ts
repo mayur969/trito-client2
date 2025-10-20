@@ -20,7 +20,7 @@ interface ApiResponse<T = any> {
   statusText: string;
 }
 
-type HttpMethod = 'get' | 'post' | 'patch' | 'delete';
+type HttpMethod = 'get' | 'post' | 'patch' | 'delete' | 'put';
 
 const createApiError = (error: unknown): ApiError => {
   const apiError: ApiError = {
@@ -80,6 +80,9 @@ const makeApiCall = async <T = any>(
       case 'patch':
         response = await api.patch(url, data, config);
         break;
+      case 'put':
+        response = await api.put(url, data, config);
+        break;
       case 'delete':
         response = await api.delete(url, data);
         break;
@@ -125,6 +128,13 @@ export const patchApi = <T = any>(
   headers?: AxiosRequestConfig["headers"] | null,
   params?: Record<string, any>
 ): Promise<ApiResponse<T>> => makeApiCall('patch', url, data, headers, params);
+
+export const putApi = <T = any>(
+  url: string,
+  data: any,
+  headers?: AxiosRequestConfig["headers"] | null,
+  params?: Record<string, any>
+): Promise<ApiResponse<T>> => makeApiCall('put', url, data, headers, params);
 
 export const deleteApi = <T = any>(
   url: string,

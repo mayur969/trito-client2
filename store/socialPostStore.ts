@@ -68,7 +68,7 @@ interface IFile {
 }
 
 interface ISocialPostEdit {
-    _id: string;
+    id: string;
     files: IFile[];
     caption: string;
     userId: IUser;
@@ -80,7 +80,7 @@ interface ISocialPostEdit {
 }
 
 export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
-    _id: "",
+    id: "",
     files: [],
     caption: "",
     userId: {
@@ -88,7 +88,7 @@ export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
         name: "",
         profileImg: "",
     },
-    setId: (id) => set({ _id: id }),
+    setId: (id) => set({ id: id }),
     setCaption: (caption: string) => {
         if (
             caption.length <= MAX_CAPTION_LENGTH &&
@@ -101,7 +101,7 @@ export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
     setUserId: (user) => set({ userId: user }),
     reset: () =>
         set({
-            _id: "",
+            id: "",
             files: [],
             caption: "",
             userId: { username: "", name: "", profileImg: "" },
