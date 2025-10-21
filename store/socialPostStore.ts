@@ -58,7 +58,7 @@ export default useSocialPostStore;
 interface IUser {
     username: string;
     name: string;
-    profileImg?: string;
+    profile_img?: string;
 }
 
 interface IFile {
@@ -71,11 +71,11 @@ interface ISocialPostEdit {
     id: string;
     files: IFile[];
     caption: string;
-    userId: IUser;
+    user: IUser;
     setId: (id: string) => void;
     setCaption: (caption: string) => void;
     setFiles: (data: IFile[]) => void;
-    setUserId: (user: IUser) => void;
+    setUser: (user: IUser) => void;
     reset: () => void;
 }
 
@@ -83,7 +83,7 @@ export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
     id: "",
     files: [],
     caption: "",
-    userId: {
+    user: {
         username: "",
         name: "",
         profileImg: "",
@@ -98,12 +98,12 @@ export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
         }
     },
     setFiles: (files) => set({ files }),
-    setUserId: (user) => set({ userId: user }),
+    setUser: (user) => set({ user: user }),
     reset: () =>
         set({
             id: "",
             files: [],
             caption: "",
-            userId: { username: "", name: "", profileImg: "" },
+            user: { username: "", name: "", profile_img: "" },
         }),
 }));

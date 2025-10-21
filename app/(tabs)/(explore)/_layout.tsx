@@ -179,8 +179,6 @@ const Explore = () => {
 
       const response = await getApi(url, null, params);
 
-      console.log(response.data);
-
       if (response.status === 200) {
         setEvents(response.data);
       } else {

@@ -3,7 +3,6 @@ import {
   useState,
   useRef,
   useCallback,
-  useMemo,
 } from "react";
 import {
   View,
@@ -36,6 +35,7 @@ interface User {
 interface ApiResponse {
   users: User[];
   hasMore: boolean;
+  nextCursor?: string;
 }
 
 interface RelationshipUsersSheetProps {
@@ -65,7 +65,6 @@ const FooterLoader = ({ visible }: { visible: boolean }) => {
     </View>
   );
 };
-
 const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
   username,
   relationshipType,
@@ -73,51 +72,25 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
   onClose,
 }) => {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [cursorPoint, setCursorPoint] = useState<string | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(1);
-  const translateY = useSharedValue(1000);
   const isLoadingRef = useRef(false);
+  const translateY = useSharedValue(1000);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (isVisible) {
-      translateY.value = withSpring(0, {
-        damping: 20,
-        stiffness: 90,
-        mass: 1,
-      });
-    } else {
-      translateY.value = withTiming(1000, {
-        duration: 300,
-      });
-      // Reset states when modal closes
-      setUsers([]);
-      setPage(1);
-      setHasMore(true);
-      setLoading(false);
-      setLoadingMore(false);
-      isLoadingRef.current = false;
-    }
-  }, [isVisible]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }],
-    };
-  });
-
   const fetchUsers = useCallback(
-    async (pageNum: number, shouldRefresh: boolean = false) => {
-      if (isLoadingRef.current) return;
-      if (pageNum > 1 && !hasMore) return;
+    async () => {
+      if (isLoadingRef.current || !hasMore) return;
 
-      isLoadingRef.current = true;
+      if (cursorPoint === null && users.length > 0) return;
 
       try {
-        if (pageNum === 1) {
-          setLoading(true);
+        isLoadingRef.current = true;
+
+          if (cursorPoint === null) {
+          setInitialLoading(true);
         } else {
           setLoadingMore(true);
         }
@@ -136,69 +109,68 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
         }
 
         const response = await getApi<ApiResponse>(endpoint, null, {
-          page: pageNum,
+          cursor: cursorPoint,
         });
 
-        if (response.data) {
-          const newUsers = response.data.users || [];
+        if (response?.data) {
+          const { users: newUsers, hasMore, nextCursor } = response.data;
 
-          if (shouldRefresh) {
+          if (cursorPoint === null) {
             setUsers(newUsers);
           } else {
             setUsers((prev) => [...prev, ...newUsers]);
           }
 
-          setHasMore(response.data.hasMore);
-          if (response.data.hasMore) {
-            setPage(pageNum);
-          }
+          setHasMore(hasMore);
+          setCursorPoint(nextCursor || null);
+          
+        } else {
+          setHasMore(false);
         }
       } catch (error) {
         setHasMore(false);
-        if (shouldRefresh) {
-          setUsers([]);
-        }
       } finally {
-        setLoading(false);
+        setInitialLoading(false);
         setLoadingMore(false);
         isLoadingRef.current = false;
       }
     },
-    [username, relationshipType]
+    [username, relationshipType, cursorPoint, hasMore, users.length]
   );
 
-  useEffect(() => {
-    if (isVisible) {
-      setPage(1);
-      setHasMore(true);
-      fetchUsers(1, true);
-    }
-  }, [username, relationshipType, isVisible, fetchUsers]);
-
   const handleLoadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || isLoadingRef.current) return;
-
-    const nextPage = page + 1;
-    fetchUsers(nextPage);
-  }, [loading, loadingMore, hasMore, page, fetchUsers]);
+    if (isLoadingRef.current || !hasMore || loadingMore) return;
+    fetchUsers();
+  }, [fetchUsers, hasMore, loadingMore]);
 
   const debouncedLoadMore = useCallback(() => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    timeoutRef.current = setTimeout(() => {
-      handleLoadMore();
-    }, 300);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => handleLoadMore(), 300);
   }, [handleLoadMore]);
 
   useEffect(() => {
+    if (isVisible) {
+      translateY.value = withSpring(0, { damping: 20, stiffness: 90, mass: 1 });
+      fetchUsers();
+    } else {
+      translateY.value = withTiming(1000, { duration: 300 });
+      setUsers([]);
+      setCursorPoint(null);
+      setHasMore(true);
+      setLoadingMore(false);
+      isLoadingRef.current = false;
+    }
+  }, [isVisible, fetchUsers]);
+
+  useEffect(() => {
     return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
 
   const renderUser = useCallback(
     ({ item }: { item: User }) => (
@@ -211,20 +183,14 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
       >
         <View className="h-12 w-12 bg-yellow-50 border border-yellow-warm rounded-full overflow-hidden flex items-center justify-center">
           {item.profileImg && isValidUrl(item.profileImg.toString()) ? (
-            <Image
-              source={{ uri: item.profileImg.toString() }}
-              className="h-full w-full"
-              resizeMode="cover"
-            />
+            <Image source={{ uri: item.profileImg.toString() }} className="h-full w-full" resizeMode="cover" />
           ) : (
             <MaterialCommunityIcons name="account" size={32} color="#888" />
           )}
         </View>
         <View className="ml-3 flex-1">
           <Text className="font-poppins text-base text-black">{item.name}</Text>
-          <Text className="font-poppins text-sm text-gray-500">
-            @{item.username}
-          </Text>
+          <Text className="font-poppins text-sm text-gray-500">@{item.username}</Text>
         </View>
       </TouchableOpacity>
     ),
@@ -232,28 +198,43 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
   );
 
   const keyExtractor = useCallback((item: User) => item.username, []);
-
   const isEmptyList = users.length === 0;
 
+  if (initialLoading) {
+    return (
+      <Modal visible={isVisible} transparent animationType="none" onRequestClose={onClose}>
+        <View className="flex-1 bg-black/40">
+          <TouchableWithoutFeedback onPress={onClose}>
+            <View className="flex-1" />
+          </TouchableWithoutFeedback>
+          <Animated.View style={[animatedStyle]} className="bg-white rounded-t-3xl h-[80%]">
+            <View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
+              <Text className="text-xl font-poppinsSemiBold text-gray-900">{relationshipType}</Text>
+              <TouchableOpacity onPress={onClose} className="p-2 -mr-2">
+                <MaterialCommunityIcons name="close" size={24} color="#666" />
+              </TouchableOpacity>
+            </View>
+            <View className="flex-1 justify-center items-center">
+              <ActivityIndicator size="large" color="#666" />
+              <Text className="mt-4 text-gray-500 font-poppins">
+                Loading {relationshipType.toLowerCase()}...
+              </Text>
+            </View>
+          </Animated.View>
+        </View>
+      </Modal>
+    );
+  }
+
   return (
-    <Modal
-      visible={isVisible}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
-    >
+    <Modal visible={isVisible} transparent animationType="none" onRequestClose={onClose}>
       <View className="flex-1 bg-black/40">
         <TouchableWithoutFeedback onPress={onClose}>
           <View className="flex-1" />
         </TouchableWithoutFeedback>
-        <Animated.View
-          style={[animatedStyle]}
-          className="bg-white rounded-t-3xl h-[80%]"
-        >
+        <Animated.View style={[animatedStyle]} className="bg-white rounded-t-3xl h-[80%]">
           <View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
-            <Text className="text-xl font-poppinsSemiBold text-gray-900">
-              {relationshipType}
-            </Text>
+            <Text className="text-xl font-poppinsSemiBold text-gray-900">{relationshipType}</Text>
             <TouchableOpacity onPress={onClose} className="p-2 -mr-2">
               <MaterialCommunityIcons name="close" size={24} color="#666" />
             </TouchableOpacity>
@@ -268,16 +249,13 @@ const RelationshipUsersSheet: React.FC<RelationshipUsersSheetProps> = ({
               flexGrow: 1,
               ...(isEmptyList ? { justifyContent: "center" } : {}),
             }}
-            ListEmptyComponent={
-              !loading ? (
-                <EmptyComponent relationshipType={relationshipType} />
-              ) : null
-            }
+            ListEmptyComponent={!loadingMore ? <EmptyComponent relationshipType={relationshipType} /> : null}
             ListFooterComponent={<FooterLoader visible={loadingMore} />}
             removeClippedSubviews={true}
             windowSize={10}
             maxToRenderPerBatch={10}
             updateCellsBatchingPeriod={50}
+            initialNumToRender={10}
           />
         </Animated.View>
       </View>

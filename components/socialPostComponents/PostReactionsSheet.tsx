@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -30,6 +30,7 @@ interface User {
 interface ApiResponse {
   users: User[];
   hasMore: boolean;
+  nextCursor?: string | null;
 }
 
 interface PostReactionsSheetProps {
@@ -65,130 +66,100 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
   onClose,
 }) => {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [cursorPoint, setCursorPoint] = useState<string | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(1);
-  const translateY = useSharedValue(1000);
   const isLoadingRef = useRef(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const translateY = useSharedValue(1000);
+
+  const fetchUsers = useCallback(
+    async () => {
+       if (isLoadingRef.current || !hasMore) return;
+
+      if (cursorPoint === null && users.length > 0) return;
+
+      try {
+        isLoadingRef.current = true;
+       
+        if (cursorPoint === null) {
+          setInitialLoading(true);
+        } else {
+          setLoadingMore(true);
+        }
+
+        const endpoint = apiEndpoints.socialPost.getReactedUsersForPost.replace(
+          "{socialPostId}",
+          postId
+        );
+
+        const response = await getApi<ApiResponse>(endpoint, null, {
+          type: reactionType,
+          cursor: cursorPoint,
+        });
+
+        if (response?.data) {
+
+          const {
+            users: newUsers,
+            hasMore,
+            nextCursor,
+          } = response.data;
+
+
+          if (cursorPoint === null) {
+            setUsers(newUsers);
+          } else {
+            setUsers((prev) => [...prev, ...newUsers]);
+          }
+
+          setHasMore(hasMore);
+          setCursorPoint(nextCursor || null);
+
+        } else {
+          setHasMore(false);
+        }
+      } catch (error) {
+        setHasMore(false);
+        
+      } finally {
+        setInitialLoading(false);
+        setLoadingMore(false);
+        isLoadingRef.current = false;
+      }
+    },
+    [postId, reactionType, cursorPoint, hasMore, users.length]
+  );
+
+  const handleLoadMore = useCallback(() => {
+    if (isLoadingRef.current || !hasMore || loadingMore) return;
+    fetchUsers();
+  }, [fetchUsers, hasMore, loadingMore]);
+
+  const debouncedLoadMore = useCallback(() => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => handleLoadMore(), 300);
+  }, [handleLoadMore]);
 
   useEffect(() => {
     if (isVisible) {
       translateY.value = withSpring(0, {
         damping: 20,
         stiffness: 90,
-        mass: 1,
+        mass: 1
       });
+      fetchUsers();
     } else {
       translateY.value = withTiming(1000, {
         duration: 300,
       });
-      // Reset states when modal closes
-      setUsers([]);
-      setPage(1);
-      setHasMore(true);
-      setLoading(false);
-      setLoadingMore(false);
-      isLoadingRef.current = false;
+      resetState();
     }
-  }, [isVisible]);
+  }, [isVisible, fetchUsers]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }],
-    };
-  });
-
-  const fetchUsers = useCallback(
-    async (pageNum: number, shouldRefresh: boolean = false) => {
-      if (isLoadingRef.current) return;
-      if (pageNum > 1 && !hasMore) return;
-
-      isLoadingRef.current = true;
-
-      try {
-        if (pageNum === 1) {
-          setLoading(true);
-        } else {
-          setLoadingMore(true);
-        }
-
-        // let endpoint = "";
-        // switch (reactionType) {
-        //   case "like":
-        //     break;
-        //   case "dislike":
-        //     endpoint = apiEndpoints.socialPost.getReactedUsersForPost.replace(
-        //       ":postId",
-        //       postId
-        //     );
-        //     break;
-        // }
-
-        const endpoint = apiEndpoints.socialPost.getReactedUsersForPost.replace(
-          "{socialPostId}",
-          postId
-        );
-        
-        const response = await getApi<ApiResponse>(endpoint, null, {
-          page: pageNum,
-          type: reactionType,
-        });
-
-        if (response.data) {
-          const newUsers = response.data.users || [];
-
-          if (shouldRefresh) {
-            setUsers(newUsers);
-          } else {
-            setUsers((prev) => [...prev, ...newUsers]);
-          }
-
-          setHasMore(response.data.hasMore);
-          if (response.data.hasMore) {
-            setPage(pageNum);
-          }
-        }
-      } catch (error) {
-        setHasMore(false);
-        if (shouldRefresh) {
-          setUsers([]);
-        }
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-        isLoadingRef.current = false;
-      }
-    },
-    [postId, reactionType]
-  );
-
-  useEffect(() => {
-    if (isVisible) {
-      setPage(1);
-      setHasMore(true);
-      fetchUsers(1, true);
-    }
-  }, [postId, reactionType, isVisible, fetchUsers]);
-
-  const handleLoadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || isLoadingRef.current) return;
-
-    const nextPage = page + 1;
-    fetchUsers(nextPage);
-  }, [loading, loadingMore, hasMore, page, fetchUsers]);
-
-  const debouncedLoadMore = useCallback(() => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    timeoutRef.current = setTimeout(() => {
-      handleLoadMore();
-    }, 300);
-  }, [handleLoadMore]);
-
+  
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
@@ -196,6 +167,20 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
       }
     };
   }, []);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: translateY.value }],
+    };
+  });
+  
+  const resetState = () => {
+    setUsers([]);
+    setCursorPoint(null);
+    setHasMore(true);
+    setLoadingMore(false);
+    isLoadingRef.current = false;
+  };
 
   const renderUser = useCallback(
     ({ item }: { item: User }) => (
@@ -232,6 +217,32 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
 
   const isEmptyList = users.length === 0;
 
+   if (initialLoading) {
+      return (
+        <Modal visible={isVisible} transparent animationType="none" onRequestClose={onClose}>
+          <View className="flex-1 bg-black/40">
+            <TouchableWithoutFeedback onPress={onClose}>
+              <View className="flex-1" />
+            </TouchableWithoutFeedback>
+            <Animated.View style={[animatedStyle]} className="bg-white rounded-t-3xl h-[80%]">
+              <View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
+                <Text className="text-xl font-poppinsSemiBold text-gray-900">{reactionType}</Text>
+                <TouchableOpacity onPress={onClose} className="p-2 -mr-2">
+                  <MaterialCommunityIcons name="close" size={24} color="#666" />
+                </TouchableOpacity>
+              </View>
+              <View className="flex-1 justify-center items-center">
+                <ActivityIndicator size="large" color="#666" />
+                <Text className="mt-4 text-gray-500 font-poppins">
+                  Loading {reactionType.toLowerCase()}...
+                </Text>
+              </View>
+            </Animated.View>
+          </View>
+        </Modal>
+      );
+    }
+
   return (
     <Modal
       visible={isVisible}
@@ -248,8 +259,8 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
           className="bg-white rounded-t-3xl h-[80%]"
         >
           <View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
-            <Text className="text-xl font-poppinsSemiBold text-gray-900 capitalize">
-              {reactionType}
+            <Text className="text-xl font-poppinsSemiBold text-gray-900">
+              {reactionType.charAt(0).toUpperCase() + reactionType.slice(1)}
             </Text>
             <TouchableOpacity onPress={onClose} className="p-2 -mr-2">
               <MaterialCommunityIcons name="close" size={24} color="#666" />
@@ -266,7 +277,9 @@ const PostReactionsSheet: React.FC<PostReactionsSheetProps> = ({
               ...(isEmptyList ? { justifyContent: "center" } : {}),
             }}
             ListEmptyComponent={
-              !loading ? <EmptyComponent reactionType={reactionType} /> : null
+              !loadingMore ? (
+                <EmptyComponent reactionType={reactionType} />
+              ) : null
             }
             ListFooterComponent={<FooterLoader visible={loadingMore} />}
             removeClippedSubviews={true}

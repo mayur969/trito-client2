@@ -199,8 +199,6 @@ api.interceptors.response.use(
         
         await SecureStore.setItemAsync("access-token", newToken);
 
-        console.log("Token stored successfully");
-
       } catch (error) {
          console.warn("Failed to save token to SecureStore:", error);
       }

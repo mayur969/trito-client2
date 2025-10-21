@@ -13,7 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { getApi, postApi } from "@/services/ApiService";
+import { deleteApi, getApi, postApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
 import { isValidUrl } from "@/utils/validations";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -34,8 +34,8 @@ interface User {
 }
 
 interface Comment {
-  _id: string;
-  text: string;
+  id: string;
+  content: string;
   user: User;
   createdAt: string;
 }
@@ -43,6 +43,7 @@ interface Comment {
 interface ApiResponse {
   comments: Comment[];
   hasMore: boolean;
+  nextCursor?: string;
 }
 
 interface PostCommentsSheetProps {
@@ -75,53 +76,27 @@ const PostCommentsSheet = ({
 }: PostCommentsSheetProps) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(1);
+  const [cursorPoint, setCursorPoint] = useState<string | null>(null);
   const [newComment, setNewComment] = useState("");
   const translateY = useSharedValue(1000);
   const isLoadingRef = useRef(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const currentUser = useAuthStore((state) => state.userInfo);
 
-  useEffect(() => {
-    if (isVisible) {
-      translateY.value = withSpring(0, {
-        damping: 20,
-        stiffness: 90,
-        mass: 1,
-      });
-    } else {
-      translateY.value = withTiming(1000, {
-        duration: 300,
-      });
-      // Reset states when modal closes
-      setComments([]);
-      setPage(1);
-      setHasMore(true);
-      setLoading(false);
-      setLoadingMore(false);
-      setNewComment("");
-      isLoadingRef.current = false;
-    }
-  }, [isVisible]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }],
-    };
-  });
-
   const fetchComments = useCallback(
-    async (pageNum: number, shouldRefresh: boolean = false) => {
-      if (isLoadingRef.current) return;
-      if (pageNum > 1 && !hasMore) return;
+    async () => {
+      if (isLoadingRef.current || !hasMore) return;
+      if (cursorPoint == null && comments.length > 0) return;
 
-      isLoadingRef.current = true;
-
+      
       try {
-        if (pageNum === 1) {
-          setLoading(true);
+        isLoadingRef.current = true;
+
+        if (cursorPoint === null) {
+          setInitialLoading(true);
         } else {
           setLoadingMore(true);
         }
@@ -132,51 +107,38 @@ const PostCommentsSheet = ({
         );
 
         const response = await getApi<ApiResponse>(endpoint, null, {
-          page: pageNum,
+          cursor: cursorPoint,
         });
 
         if (response.data) {
-          const newComments = response.data.comments || [];
+          // const newComments = response.data.comments || [];
+          const { comments: newComments, hasMore, nextCursor } = response.data;
 
-          if (shouldRefresh) {
+          if (cursorPoint === null) {
             setComments(newComments);
           } else {
             setComments((prev) => [...prev, ...newComments]);
           }
 
-          setHasMore(response.data.hasMore);
-          if (response.data.hasMore) {
-            setPage(pageNum);
-          }
+          setHasMore(hasMore);
+          setCursorPoint(nextCursor || null);
         }
       } catch (error) {
+        console.error("Error fetching comments:", error);
         setHasMore(false);
-        if (shouldRefresh) {
-          setComments([]);
-        }
       } finally {
-        setLoading(false);
+        setInitialLoading(false);
         setLoadingMore(false);
         isLoadingRef.current = false;
       }
     },
-    [postId]
+    [postId, hasMore, cursorPoint, comments.length]
   );
 
-  useEffect(() => {
-    if (isVisible) {
-      setPage(1);
-      setHasMore(true);
-      fetchComments(1, true);
-    }
-  }, [postId, isVisible, fetchComments]);
-
   const handleLoadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || isLoadingRef.current) return;
-
-    const nextPage = page + 1;
-    fetchComments(nextPage);
-  }, [loading, loadingMore, hasMore, page, fetchComments]);
+    if (loadingMore || !hasMore || isLoadingRef.current) return;
+    fetchComments();
+  }, [loadingMore, hasMore, fetchComments]);
 
   const debouncedLoadMore = useCallback(() => {
     if (timeoutRef.current) {
@@ -188,6 +150,41 @@ const PostCommentsSheet = ({
     }, 300);
   }, [handleLoadMore]);
 
+  useEffect(() => {
+    if (isVisible) {
+      translateY.value = withSpring(0, {
+        damping: 20,
+        stiffness: 90,
+        mass: 1,
+      });
+      fetchComments()
+    } else {
+      translateY.value = withTiming(1000, {
+        duration: 300,
+      });
+      setComments([]);
+      setCursorPoint(null);
+      setHasMore(true);
+      setLoadingMore(false);
+      setNewComment("");
+      isLoadingRef.current = false;
+    }
+  }, [isVisible, fetchComments]);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: translateY.value }],
+    };
+  });
+
+  // useEffect(() => {
+  //   if (isVisible) {
+  //     setCursorPoint(null);
+  //     setHasMore(true);
+  //     fetchComments();
+  //   }
+  // }, [postId, isVisible, fetchComments]);
+
   const handlePostComment = async () => {
     if (!newComment.trim()) return;
 
@@ -197,9 +194,9 @@ const PostCommentsSheet = ({
         postId
       );
 
-      await postApi(endpoint, { comment: newComment });
+      await postApi(endpoint, { content: newComment });
       setNewComment("");
-      fetchComments(1, true);
+      fetchComments();
     } catch (error) {
       Alert.alert("Error", "Failed to post comment");
     }
@@ -218,11 +215,11 @@ const PostCommentsSheet = ({
             try {
               const endpoint = apiEndpoints.socialPost.deleteComment.replace(
                 "{commentId}",
-                postId
+                commentId
               );
 
-              await postApi(endpoint, { commentId });
-              fetchComments(1, true);
+              await deleteApi(endpoint, {});
+              fetchComments();
             } catch (error) {
               Alert.alert("Error", "Failed to delete comment");
             }
@@ -261,10 +258,12 @@ const PostCommentsSheet = ({
               <Text className="font-poppins text-xs text-gray-500">
                 @{item.user.username}
               </Text>
-              <Text className="font-poppins text-base mt-1">{item.text}</Text>
+              <Text className="font-poppins text-base mt-1">
+                {item.content}
+              </Text>
               {isCurrentUser && (
                 <TouchableOpacity
-                  onPress={() => handleDeleteComment(item._id)}
+                  onPress={() => handleDeleteComment(item.id)}
                   className="mt-1"
                 >
                   <Text className="text-gray-400 font-poppins text-sm">
@@ -280,9 +279,35 @@ const PostCommentsSheet = ({
     [currentUser]
   );
 
-  const keyExtractor = useCallback((item: Comment) => item._id, []);
+  const keyExtractor = useCallback((item: Comment) => item.id, []);
 
   const isEmptyList = comments.length === 0;
+
+    if (initialLoading) {
+    return (
+      <Modal visible={isVisible} transparent animationType="none" onRequestClose={onClose}>
+        <View className="flex-1 bg-black/40">
+          <TouchableWithoutFeedback onPress={onClose}>
+            <View className="flex-1" />
+          </TouchableWithoutFeedback>
+          <Animated.View style={[animatedStyle]} className="bg-white rounded-t-3xl h-[80%]">
+            <View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
+              <Text className="text-xl font-poppinsSemiBold text-gray-900">Comments</Text>
+              <TouchableOpacity onPress={onClose} className="p-2 -mr-2">
+                <MaterialCommunityIcons name="close" size={24} color="#666" />
+              </TouchableOpacity>
+            </View>
+            <View className="flex-1 justify-center items-center">
+              <ActivityIndicator size="large" color="#666" />
+              <Text className="mt-4 text-gray-500 font-poppins">
+                Loading comments...
+              </Text>
+            </View>
+          </Animated.View>
+        </View>
+      </Modal>
+    );
+  }
 
   return (
     <Modal

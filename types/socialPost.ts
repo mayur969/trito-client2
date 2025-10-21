@@ -2,7 +2,7 @@
 interface IUser {
   username: string;
   name: string;
-  profileImg?: string;
+  profile_img?: string;
 }
 interface IFile {
   key: string;
