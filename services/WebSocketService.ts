@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 
 class WebSocketService {
@@ -20,7 +21,7 @@ class WebSocketService {
 
     let token = await SecureStore.getItemAsync("access-token");
 
-    const WS_URL = "ws://192.168.0.166:8080/ws";
+    const WS_URL = Constants.expoConfig?.extra?.SOCKET_HOST_URL;
     const ws = new WebSocket(`${WS_URL}?token=${token}`);
 
     ws.onopen = () => {
