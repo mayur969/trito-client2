@@ -11,20 +11,20 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getApi, postApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
 import useChatGroupStore, { ChatUser } from "@/store/chatStore";
 import useAuthStore from "@/store/authStore";
 import Toast from "react-native-toast-message";
 import { isValidUrl } from "@/utils/validations";
-import SocketService from "@/services/SocketService";
+import WebSocketService from "@/services/WebSocketService";
 
 interface Message {
   id: string;
-  text: string;
-  createdAt: string;
-  senderUserName: string;
+  message_text: string;
+  created_at: string;
+  sender_username: string;
   replyTo?: string;
 }
 
@@ -32,25 +32,29 @@ const Chat = () => {
   const chatId = useLocalSearchParams().chat as string;
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
-  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [users, setUsers] = useState<Map<string, ChatUser> | null>(null);
   const loggedInUser = useAuthStore((state) => state.userInfo?.username);
   const groups = useChatGroupStore((state) => state.groups);
+  const [loadingMore, setLoadingMore] = useState(false);
   const updateUnreadFlag = useChatGroupStore((state) => state.updateUnreadFlag);
-  const updateLastMessage = useChatGroupStore((state) => state.updateLastMessage);
+  const updateLastMessage = useChatGroupStore(
+    (state) => state.updateLastMessage
+  );
+  const isLoadingRef = useRef(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const currentGroup = groups.find((group) => group.id === chatId);
-  const otherUser = currentGroup?.userIds.find(
+  const otherUser = currentGroup?.members.find(
     (user) => user.username !== loggedInUser
   );
-  const otherUserProfileImg = otherUser?.profileImg;
+  const otherUserProfileImg = otherUser?.profile_img;
 
   useEffect(() => {
-    if (currentGroup?.userIds) {
+    if (currentGroup?.members) {
       const userMap = new Map<string, ChatUser>();
-      currentGroup.userIds.forEach((user) => {
+      currentGroup.members.forEach((user) => {
         userMap.set(user.username, user);
       });
       setUsers(userMap);
@@ -58,78 +62,110 @@ const Chat = () => {
       setUsers(null);
     }
   }, [currentGroup]);
-  
-  useEffect(()=> {
-    return ()=> {
+
+  useEffect(() => {
+    return () => {
       updateUnreadFlag(chatId, false);
-    }
-  }, [])
+    };
+  }, []);
 
   // Setup socket listeners for this chat
   useEffect(() => {
-    const socketService = SocketService.getInstance();
-    const socket = socketService.getSocket();
+    const wsService = WebSocketService.getInstance();
 
-    if (socket) {
-      // Join room when component mounts
-      socketService.joinRoom(chatId);
+    // Join the chat room when component mounts
+    wsService.joinRoom(chatId);
 
-      // Listen for messages in this chat
-      socket.on("receiveMessage", (data) => {
+    // Handler for incoming messages
+    const handleIncoming = (data: any) => {
+      // Only process messages for this chat
+      const messageData = data.data;
+      if (data.room === chatId && data.topic === "receiveMessage") {
+        const message: Message = {
+          id: messageData.id || Date.now().toString(),
+          message_text: messageData.text,
+          created_at: messageData.createdAt || new Date().toISOString(),
+          sender_username: messageData.senderUsername,
+          // replyTo: messageData
+        };
 
-        if (data.chatGroupId === chatId) {
-          const message = {
-            id: data.id,
-            text: data.text,
-            createdAt: data.createdAt,
-            senderUserName: data.senderUserName,
-          };
+        updateLastMessage(
+          chatId,
+          message.message_text,
+          message.created_at,
+          message.sender_username
+        );
+        setMessages((prev) => [message, ...prev]);
+      }
 
-          updateLastMessage(chatId, message);
-          setMessages((prev) => [message, ...prev]);
-        }
-        updateUnreadFlag(data.chatGroupId, true);
-      });
-    }
+      // Mark unread for this chat
+      if (data.room === chatId) {
+        updateUnreadFlag(chatId, true);
+      }
+    };
+
+    // Subscribe to all WebSocket messages
+    wsService.on("message", handleIncoming);
+
+    return () => {
+      // Leave the room and clean up listener when component unmounts or chatId changes
+      wsService.leaveRoom(chatId);
+      wsService.off("message", handleIncoming);
+    };
   }, [chatId]);
 
-  const fetchMessages = useCallback(
-    async (pageNum: number) => {
-      try {
-        setIsLoading(true);
-        const url = apiEndpoints.chats.getChats.replace("{chatGroupId}", chatId);
-        const res = await getApi(url, null, { page: pageNum });
-        const newMessages = res.data.chats;
-        setHasMore(res.data.hasMore);
+  const fetchMessages = useCallback(async () => {
+    if (isLoadingRef.current || !hasMore) return;
+    const messagesLength = messages?.length || 0;
+    if (cursor === null && messagesLength > 0) return;
 
-        if (pageNum === 1) {
+    try {
+      isLoadingRef.current = true;
+      setLoadingMore(true);
+
+      const url = apiEndpoints.chats.getChats.replace("{chatGroupId}", chatId);
+
+      const res = await getApi(url, null, { cursor });
+
+      if (res.data) {
+        const { chats: newMessages, hasMore, nextCursor } = res.data;
+
+        setHasMore(hasMore);
+        setCursor(nextCursor || null);
+
+        if (cursor === null) {
           setMessages(newMessages);
         } else {
           setMessages((prev) => [...prev, ...newMessages]);
         }
-      } catch (err) {
-        Toast.show({
-          type: "error",
-          text1: "Failed to load messages",
-          position: "top",
-        });
-      } finally {
-        setIsLoading(false);
+      } else {
+        setHasMore(false);
       }
-    },
-    [chatId]
-  );
+    } catch (err) {
+      Toast.show({
+        type: "error",
+        text1: "Failed to load messages",
+        position: "top",
+      });
+      setHasMore(false);
+    } finally {
+      setLoadingMore(false);
+      isLoadingRef.current = false;
+    }
+  }, [chatId, cursor, hasMore, messages]);
 
   useEffect(() => {
-    fetchMessages(1);
+    fetchMessages();
   }, [fetchMessages]);
 
-  const handleLoadMore = () => {
-    if (!isLoading && hasMore) {
-      setPage((prev) => prev + 1);
-      fetchMessages(page + 1);
-    }
-  };
+  const handleLoadMore = useCallback(() => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      if (isLoadingRef.current || !hasMore || loadingMore) return;
+      fetchMessages();
+    }, 300);
+  }, [fetchMessages, hasMore, loadingMore]);
 
   const handleSend = async () => {
     if (!inputText.trim()) return;
@@ -139,6 +175,16 @@ const Chat = () => {
         chatGroupId: chatId,
         text: inputText.trim(),
       });
+      const message = res.data.messageData;
+
+      setMessages((prev) => [message, ...prev]);
+
+       updateLastMessage(
+          chatId,
+          message.message_text,
+          message.created_at,
+          message.sender_username
+        );
 
       setInputText("");
     } catch (err: any) {
@@ -151,8 +197,8 @@ const Chat = () => {
   };
 
   const renderMessage = ({ item }: { item: Message }) => {
-    const isOwnMessage = item.senderUserName === loggedInUser;
-    const imgUrl = users?.get(item.senderUserName)?.profileImg;
+    const isOwnMessage = item.sender_username === loggedInUser;
+    const imgUrl = users?.get(item.sender_username)?.profile_img;
     const profileImg =
       imgUrl && isValidUrl(imgUrl) ? (
         <Image
@@ -192,14 +238,14 @@ const Chat = () => {
             }`}
             style={{ includeFontPadding: false }}
           >
-            {item.text}
+            {item.message_text}
           </Text>
           <Text
             className={`font-poppins text-xs ${
               isOwnMessage ? "text-feather-beige" : "text-gray-500"
             }`}
           >
-            {new Date(item.createdAt).toLocaleTimeString([], {
+            {new Date(item.created_at).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
             })}

@@ -16,41 +16,22 @@ import { apiEndpoints } from "@/constants/endPoints";
 import useChatGroupStore, { ChatGroup } from "@/store/chatStore";
 import useAuthStore from "@/store/authStore";
 import { isValidUrl } from "@/utils/validations";
-import SocketService from "@/services/SocketService";
 
 const Groups = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const loggedInUser = useAuthStore((state) => state.userInfo?.username);
   const groups = useChatGroupStore((state) => state.groups);
   const setGroups = useChatGroupStore((state) => state.setGroups);
-  const updateUnreadFlag = useChatGroupStore((state) => state.updateUnreadFlag);
 
   const fetchGroups = useCallback(async () => {
     try {
       const res = await getApi(apiEndpoints.chats.getChatGroups);
-      const groups = res.data.chatGroups;
-      setGroups(groups);
+
+      const chatGroups = res.data.chatGroups;
+
+      setGroups(chatGroups);
     } catch (err) {}
   }, [setGroups]);
-
-  useEffect(() => {
-    const socketService = SocketService.getInstance();
-    const socket = socketService.getSocket();
-
-    const handler = (data: any) => {
-      updateUnreadFlag(data.chatGroupId, true);
-    };
-
-    if (socket) {
-      socket.on("receiveMessage", handler);
-    }
-
-    return () => {
-      if (socket) {
-        socket.off("receiveMessage", handler);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     fetchGroups();
@@ -60,7 +41,7 @@ const Groups = () => {
     let displayName;
 
     if (group.groupType === "one-one") {
-      const otherUser = group.userIds.find(
+      const otherUser = group.members.find(
         (user) => user.username !== loggedInUser
       );
       displayName = otherUser?.name || "";
@@ -72,7 +53,7 @@ const Groups = () => {
   });
 
   const renderGroupItem = ({ item }: { item: ChatGroup }) => {
-    const otherUser = item.userIds.find(
+    const otherUser = item.members.find(
       (user) => user.username !== loggedInUser
     );
 
@@ -82,7 +63,7 @@ const Groups = () => {
 
     let groupIcon;
     if (item.groupType === "one-one") {
-      const profileImg = otherUser?.profileImg;
+      const profileImg = otherUser?.profile_img;
 
       groupIcon =
         profileImg && isValidUrl(profileImg) ? (
@@ -114,6 +95,7 @@ const Groups = () => {
         params: { chat: chatId },
       });
     };
+
     return (
       <TouchableOpacity
         className="flex-row items-center p-4 border-b border-gray-100"
@@ -136,8 +118,8 @@ const Groups = () => {
             {groupName}
           </Text>
           <Text className="font-poppins text-sm text-gray-500">
-            {item.lastMessage?.senderUserName === loggedInUser ? "You: " : ""}
-            {item.lastMessage?.text}
+            {item.lastMessageSenderUsername === loggedInUser ? "You: " : ""}
+            {item.lastMessageText}
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color="#64748b" />

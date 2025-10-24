@@ -1,8 +1,9 @@
 
-export const apiEndpoints ={
+export const apiEndpoints = {
 
+    // OAuth remain
     auth: {
-        checkUsername: "/auth/checkUsername",                               //Query param- username
+        checkUsername: "/auth/checkUsername",                                   //Query param- username
         getOtp: "/auth/generateOtp",
         verifyOtp: "/auth/verifyOtp",
         oAuth: "/auth/oAuthSignup",
@@ -18,20 +19,20 @@ export const apiEndpoints ={
         getPrivacyPolicy: "/users/privacy-policy",
         setPrivacyPolicy: "/users/privacy-policy",
         profileActions: "/users/profile-actions",
-        getFollowers: "/users/followers/{userName}",                        //Query param- cursor
-        getFollowing: "/users/followings/{userName}",                       //Query param- cursor
-        getFriends: "/users/friends/{userName}",                            //Query param- cursor
+        getFollowers: "/users/followers/{userName}",                            //Query param- cursor
+        getFollowing: "/users/following/{userName}",                            //Query param- cursor
+        getFriends: "/users/friends/{userName}",                                //Query param- cursor
         getFriendRequests: "/users/friendRequests"
     },
 
     eventPost: {
         createEventPost: "/event",
-        getUserEventPosts: "/event/userPosts",                              //Query param- type(past, current), 
+        getUserEventPosts: "/event/userPosts",                                  //Query param- type(past, current), cursor 
         getEventPostDetails: "/event/{postId}",
-        updateEventPostDetails: "/event/{postId}", 
+        updateEventPostDetails: "/event/{postId}",
         eventPostAction: "/event/eventActionRequest",
         getEventRequests: "/event/{eventId}/joinRequests",
-        getPosts: "/event"                                                  //With params- searchText, lat, lon, searchRadius
+        getPosts: "/event"                                                      //With params- searchText, lat, lon, searchRadius
     },
 
     socialPost: {
@@ -41,19 +42,19 @@ export const apiEndpoints ={
         updateFeedPull: "/socialPost/feed/update",
         editPost: "/socialPost/{socialPostId}",
         deletePost: "/socialPost/{socialPostId}",
-        userSocialPosts: "/socialPost/getUserSocialPosts/{userName}",       //Query param- cursor
-        socialPostActions: "/socialPost/{socialPostId}/actions",            //Query param- action
-        getReactedUsersForPost: "/socialPost/{socialPostId}/reactedUsers",  //Query param- type(like, dislike), cursor
+        userSocialPosts: "/socialPost/user/{userName}",                         //Query param- cursor
+        socialPostActions: "/socialPost/{socialPostId}/actions",                //Query param- action
+        getReactedUsersForPost: "/socialPost/{socialPostId}/reactedUsers",      //Query param- type(like, dislike), cursor
         postComment: "/socialPost/{socialPostId}/comments",
-        getPostComments: "/socialPost/{socialPostId}/comments",             //Query param- cursor
+        getPostComments: "/socialPost/{socialPostId}/comments",                 //Query param- cursor
         deleteComment: "/socialPost/comments/{commentId}"
     },
 
-    chats:{
-        createChatGroup: "/chats/createGroup",
+    chats: {
+        createChatGroup: "/chats/createGroup/{username}",
         leaveChatGroup: "/chats/leaveGroup/{chatGroupId}",
         getChatGroups: "/chats",
-        getChats: "/chats/{chatGroupId}",                                   //Query param- cursor
+        getChats: "/chats/{chatGroupId}",                                       //Query param- cursor
         postMessage: "/chats/addMessage",
     },
 

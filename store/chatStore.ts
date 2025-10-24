@@ -7,22 +7,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export interface ChatUser {
     username: string;
     name: string;
-    profileImg?: string;
-}
-
-export interface LastMessage {
-    id: string;
-    text: string;
-    createdAt: string;
-    senderUserName: string;
+    profile_img?: string;
 }
 
 export interface ChatGroup {
     id: string;
-    userIds: ChatUser[];
-    groupType: "one-one";
+    members: ChatUser[];
+    groupType: "one-one" | "event-group";
     groupName?: string;
-    lastMessage?: LastMessage;
+    lastMessageText: string;
+    lastMessageCreatedAt: string;
+    lastMessageSenderUsername: string;
     unreadMsg?: boolean;
 }
 
@@ -31,18 +26,23 @@ interface ChatGroupState {
     groups: ChatGroup[];
     setGroups: (groups: ChatGroup[]) => void;
     addGroup: (group: ChatGroup) => void;
-    updateLastMessage: (groupId: string, message: ChatGroup["lastMessage"]) => void;
+    updateLastMessage: (
+        groupId: string,
+        text: string,
+        createdAt: string,
+        senderUsername: string
+    ) => void;
     updateUnreadFlag: (groupId: string, unread: boolean) => void;
     clearGroups: () => void;
 }
 
-const sortByLastMessage = (groups: ChatGroup[]): ChatGroup[] => {
-    return [...groups].sort((a, b) => {
-        const aDate = a.lastMessage?.createdAt ? new Date(a.lastMessage.createdAt).getTime() : 0;
-        const bDate = b.lastMessage?.createdAt ? new Date(b.lastMessage.createdAt).getTime() : 0;
-        return bDate - aDate;
-    });
-};
+const sortByLastMessage = (groups: ChatGroup[]): ChatGroup[] =>
+    [...groups].sort(
+        (a, b) =>
+            new Date(b.lastMessageCreatedAt).getTime() -
+            new Date(a.lastMessageCreatedAt).getTime()
+    );
+
 
 const useChatGroupStore = create<ChatGroupState>()(
     persist(
@@ -54,12 +54,12 @@ const useChatGroupStore = create<ChatGroupState>()(
 
                 const updatedGroups = newGroups.map((newGroup) => {
                     const existing = existingGroups.find((g) => g.id === newGroup.id);
-                    const isUnread =
-                        existing?.lastMessage?.id !== newGroup.lastMessage?.id;
+                    const unreadMsg = existing?.unreadMsg ?? false;
+                    const isNewMessage  = existing && existing?.lastMessageCreatedAt !== newGroup.lastMessageCreatedAt;
 
                     return {
                         ...newGroup,
-                        unreadMsg: isUnread || false,
+                        unreadMsg: unreadMsg || isNewMessage,
                     };
                 });
 
@@ -72,21 +72,25 @@ const useChatGroupStore = create<ChatGroupState>()(
                     return { groups: sortByLastMessage([group, ...filtered]) };
                 }),
 
-            updateLastMessage: (groupId, message) =>
+            updateLastMessage: (groupId, text, createdAt, senderUsername) =>
                 set((state) => {
                     const updatedGroups = state.groups.map((group) =>
-                        group.id === groupId ? { ...group, lastMessage: message } : group
+                        group.id === groupId ? {
+                            ...group, lastMessageText: text,
+                            lastMessageCreatedAt: createdAt,
+                            lastMessageSenderUsername: senderUsername,
+                            unreadMsg: true,
+                        } : group
                     );
                     return { groups: sortByLastMessage(updatedGroups) };
                 }),
 
             updateUnreadFlag: (groupId, unread) =>
-                set((state) => {
-                    const updatedGroups = state.groups.map((group) =>
+                set((state) => ({
+                    groups: state.groups.map((group) =>
                         group.id === groupId ? { ...group, unreadMsg: unread } : group
-                    );
-                    return { groups: updatedGroups };
-                }),
+                    ),
+                })),
 
             clearGroups: () => set({ groups: [] }),
         }),

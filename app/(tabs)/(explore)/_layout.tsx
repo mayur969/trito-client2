@@ -83,7 +83,7 @@ interface EventPost {
   longitude: number;
   host_name: string;
   host_username: string;
-  host_profileImg: string;
+  host_profile_img: string;
   opt_out_date: string;
   departure_date: string;
   members_count: number;
@@ -359,7 +359,7 @@ const Explore = () => {
                 hostUser: {
                   name: event.host_name,
                   username: event.host_username,
-                  profileImg: event.host_profileImg || "",
+                  profileImg: event.host_profile_img || "",
                 },
                 optOutDate: new Date(event.opt_out_date),
                 departureDate: new Date(event.departure_date),

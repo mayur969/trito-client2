@@ -7,9 +7,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { getApi, postApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
-import SocketService from "@/services/SocketService";
-import { NativeComponent } from "@/components/socialPostComponents/NativeAdCard";
 import image from "@/constants/images";
+import WebSocketService from "@/services/WebSocketService";
 
 const isSocialPost = (
   item: ISocialPost | { type: "ad"; id: string }
@@ -103,7 +102,9 @@ const HomeScreen = () => {
           const nativeAd = { type: "ad", id: `ad-${Date.now()}` };
 
           setFeedPosts((prev) =>
-            shouldRefresh ? [...feedPosts, nativeAd] : [...prev, ...feedPosts, nativeAd]
+            shouldRefresh
+              ? [...feedPosts, nativeAd]
+              : [...prev, ...feedPosts, nativeAd]
           );
           setHasMore(response.data.hasMore);
         } else {
@@ -141,21 +142,28 @@ const HomeScreen = () => {
 
   // Initialize socket when user is logged in
   useEffect(() => {
-    if (isLoggedIn) {
-      const socketService = SocketService.getInstance();
-      const socket = socketService.initializeSocket();
+    if (!isLoggedIn) return;
 
-      // Add any global socket event listeners here
-      // if (socket) {
-      //   socket.on("connect", () => {
-      //     console.log("Socket connected in HomeScreen");
-      //   });
+    const setupSocket = async () => {
+      const socketService = WebSocketService.getInstance();
+      const socket = await socketService.initializeSocket();
 
-      //   socket.on("error", ({ message }: { message: string }) => {
-      //     console.error("Socket error:", message);
-      //   });
-      // }
-    }
+      if (socket) {
+        socketService.on("connect", () => {
+          console.log("Socket connected in HomeScreen");
+        });
+
+        socketService.on("error", ({ message }: { message: string }) => {
+          console.error("Socket error:", message);
+        });
+
+        socketService.on("disconnect", () => {
+          console.log("Socket disconnected");
+        });
+      }
+    };
+
+    setupSocket();
   }, [isLoggedIn]);
 
   useEffect(() => {
@@ -241,7 +249,10 @@ const HomeScreen = () => {
     <View className="bg-feather-beige flex-1">
       <View className="px-6 pb-4 bg-feather-beige relative">
         <View className="flex items-center">
-          <Image source={image.logo} style={{ height: 28, resizeMode: "contain" }} />
+          <Image
+            source={image.logo}
+            style={{ height: 28, resizeMode: "contain" }}
+          />
         </View>
 
         <View className="flex flex-row justify-between px-6 pb-4 bg-transparent  left-0 right-0 top-0 absolute z-10">

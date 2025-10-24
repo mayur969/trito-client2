@@ -12,10 +12,8 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  ScrollView,
   FlatList,
   ActivityIndicator,
-  Dimensions,
   RefreshControl,
 } from "react-native";
 import { isValidUrl } from "@/utils/validations";
@@ -26,7 +24,6 @@ import { apiEndpoints } from "@/constants/endPoints";
 import { postApi, getApi } from "@/services/ApiService";
 import { router } from "expo-router";
 import PostViewModal from "@/components/modals/PostViewModal";
-import { useSocialPostEditStore } from "@/store/socialPostStore";
 import { formatNumber } from "@/utils/transform";
 import useChatGroupStore from "@/store/chatStore";
 import Toast from "react-native-toast-message";
@@ -49,35 +46,13 @@ interface UserInfo {
   profileViewPermission?: boolean;
 }
 
-interface IUser {
-  username: string;
-  name: string;
-  profileImg?: string;
-}
-interface IFile {
-  key: string;
-  type: string;
-  uri: string;
-}
-interface ISocialPost {
-  _id: string;
-  files: IFile[];
-  caption: string;
-  likes: number;
-  disLikes: number;
-  comments: number;
-  userId: IUser;
-  createdAt: string;
-  isLiked: boolean;
-  isDisliked: boolean;
-}
 interface profilePageProps {
   profile: "loggedIn" | "searched";
   user: UserInfo;
 }
 
 interface Badge {
-  _id: string;
+  id: string;
   name: string;
   imageUrl: string;
 }
@@ -96,16 +71,26 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
   >({});
   const [posts, setPosts] = useState<ISocialPost[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
+
+  const [cursorPoint, setCursorPoint] = useState<string | null>(null);
+  const [badgeCursorPoint, setBadgeCursorPoint] = useState<string | null>(null);
+
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [loadingBadges, setLoadingBadges] = useState(false);
-  const [page, setPage] = useState(1);
+
   const [hasMorePosts, setHasMorePosts] = useState(true);
   const [hasMoreBadges, setHasMoreBadges] = useState(true);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
   const [profileMenu, setProfileMenu] = useState(false);
   const [selectedPost, setSelectedPost] = useState<ISocialPost | null>(null);
   const [isPostModalVisible, setIsPostModalVisible] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const isLoadingRef = useRef(false);
+
   const addGroup = useChatGroupStore((state) => state.addGroup);
 
   const {
@@ -137,25 +122,28 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
 
   const profileActions = useCallback(
     async (action: string) => {
-    try {
-      const url = apiEndpoints.user.profileActions;
+      try {
+        const url = apiEndpoints.user.profileActions;
 
-      const response = await postApi(url, {
-        action,
-        targetUser: username,
-      });
+        const response = await postApi(url, {
+          action,
+          targetUser: username,
+        });
 
-      if (response.status === 200) {
-        router.replace(`/userProfile/${username}`);
-      }
-    } catch (error) {}
+        if (response.status === 200) {
+          router.replace(`/userProfile/${username}`);
+        }
+      } catch (error) {}
     },
     [username]
   );
 
   const openChat = async () => {
     try {
-      const url = apiEndpoints.chats.createChatGroup.replace("{username}", username);
+      const url = apiEndpoints.chats.createChatGroup.replace(
+        "{username}",
+        username
+      );
       const response = await postApi(url, {});
 
       if (response.status === 200) {
@@ -163,7 +151,7 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
         addGroup(response.data.chatGroup);
         router.push({
           pathname: "/(chat)/[chat]",
-          params: { chat: response.data.chatGroup._id },
+          params: { chat: response.data.chatGroup.id },
         });
       }
     } catch (err: any) {
@@ -203,105 +191,189 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
   }, []);
 
   const fetchPosts = useCallback(
-    async (pageNum: number) => {
-      if (
-        !hasMorePosts ||
-        loadingPosts ||
-        (profileViewPermission !== undefined && profileViewPermission === false)
-      )
-        return;
+    async (shouldRefresh = false) => {
+      if (isLoadingRef.current) return;
+      if (!hasMorePosts && !shouldRefresh) return;
+      if (profileViewPermission === false) return;
 
-      setLoadingPosts(true);
       try {
+        isLoadingRef.current = true;
+
+        if (shouldRefresh) {
+          setRefreshing(true);
+          setCursorPoint(null);
+          setHasMorePosts(true);
+        } else if (cursorPoint === null) {
+          setInitialLoading(true);
+        } else {
+          setLoadingPosts(true);
+        }
+
         const uri =
           profile === "searched"
             ? apiEndpoints.socialPost.userSocialPosts.replace(
                 "{userName}",
                 username
               )
-            : apiEndpoints.socialPost.userSocialPosts.replace("/{userName}", "");
+            : apiEndpoints.socialPost.userSocialPosts.replace(
+                "/{userName}",
+                ""
+              );
 
         const response = await getApi(uri, null, {
-          page: pageNum,
+          cursor: shouldRefresh ? null : cursorPoint,
         });
 
-        const newPosts = response.data.posts;
+        if (response?.data) {
+          const { posts: newPosts, hasMore, nextCursor } = response.data;
 
-        if (pageNum === 1) {
-          setPosts(newPosts);
+          if (shouldRefresh) {
+            setPosts(newPosts);
+          } else {
+            setPosts((prev) => [...prev, ...newPosts]);
+          }
+
+          setHasMorePosts(hasMore);
+          setCursorPoint(nextCursor);
         } else {
-          setPosts((prev) => [...prev, ...newPosts]);
+          setHasMorePosts(false);
+          if (shouldRefresh) setPosts([]);
         }
-
-        setHasMorePosts(response.data.hasMore);
       } catch (error) {
+        setHasMorePosts(false);
+        setCursorPoint(null);
+        if (cursorPoint === null) {
+          setPosts([]);
+        }
       } finally {
+        setInitialLoading(false);
         setLoadingPosts(false);
+        setRefreshing(false);
+        isLoadingRef.current = false;
       }
     },
-    [username, hasMorePosts, profile, loadingPosts]
+    [username, profile, profileViewPermission]
   );
 
   const fetchBadges = useCallback(
-    async (pageNum: number) => {
-      if (!hasMoreBadges || loadingBadges) return;
+    async (shouldRefresh = false) => {
+      if (isLoadingRef.current) return;
+      if (!hasMoreBadges && !shouldRefresh) return;
 
-      // setLoadingBadges(true);
       // try {
+
+      // isLoadingRef.current = true;
+
+      // if (shouldRefresh) {
+      //   setRefreshing(true);
+      //   setBadgeCursorPoint(null);
+      //   setHasMoreBadges(true);
+      // } else if (badgeCursorPoint === null) {
+      //   setInitialLoading(true);
+      // } else {
+      //   setLoadingBadges(true);
+      // }
+
       //   const response = await getApi(
-      //     `${apiEndpoints.user.userProfile}/${username}/badges?page=${pageNum}&limit=${ITEMS_PER_PAGE}`
+      //     `${apiEndpoints.user.userProfile}/${username}/badges`,
+      //     null,
+      //     { cursor: shouldRefresh ? null : badgeCursorPoint }
       //   );
-      //   const newBadges = response.data.badges;
 
-      //   if (pageNum === 1) {
-      //     setBadges(newBadges);
+      //   if (response?.data) {
+      //     const { badges: newBadges, hasMore, nextCursor } = response.data;
+
+      //     if (shouldRefresh) {
+      //       setBadges(newBadges);
+      //     } else {
+      //       setBadges((prev) => [...prev, ...newBadges]);
+      //     }
+
+      //     setHasMoreBadges(hasMore);
+      //     setBadgeCursorPoint(nextCursor);
       //   } else {
-      //     setBadges((prev) => [...prev, ...newBadges]);
+      //     setHasMoreBadges(false);
+      //     if (shouldRefresh) setBadges([]);
       //   }
-
-      //   setHasMoreBadges(response.data.hasMore);
       // } catch (error) {
+      //   setHasMoreBadges(false);
+      //   setBadgeCursorPoint(null);
+      //   if (badgeCursorPoint === null) {
+      //     setBadges([]);
+      //   }
       // } finally {
       //   setLoadingBadges(false);
+      // setLoadingBadges(false);
+      // setRefreshing(false);
+      // isLoadingRef.current = false;
       // }
     },
-    [username, hasMoreBadges, loadingBadges]
+    [username, hasMoreBadges, badgeCursorPoint]
   );
 
   useEffect(() => {
-    fetchPosts(1);
-  }, []);
-
-  useEffect(() => {
-    if (showSocialPosts === true) return;
     if (showSocialPosts) {
       setPosts([]);
-      setPage(1);
+      setCursorPoint(null);
       setHasMorePosts(true);
-      fetchPosts(1);
+      fetchPosts(true);
     } else {
       setBadges([]);
-      setPage(1);
+      setBadgeCursorPoint(null);
       setHasMoreBadges(true);
-      fetchBadges(1);
+      fetchBadges(true);
     }
   }, [showSocialPosts]);
 
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
+    if (isLoadingRef.current) return;
+
     if (showSocialPosts) {
       if (hasMorePosts && !loadingPosts) {
-        const nextPage = page + 1;
-        setPage(nextPage);
-        fetchPosts(nextPage);
+        fetchPosts(false);
       }
     } else {
       if (hasMoreBadges && !loadingBadges) {
-        const nextPage = page + 1;
-        setPage(nextPage);
-        fetchBadges(nextPage);
+        fetchBadges(false);
       }
     }
-  };
+  }, [
+    showSocialPosts,
+    hasMorePosts,
+    loadingPosts,
+    hasMoreBadges,
+    loadingBadges,
+    fetchPosts,
+    fetchBadges,
+  ]);
+
+  const debouncedLoadMore = useMemo(() => {
+    let timeoutId: NodeJS.Timeout | null = null;
+    return () => {
+      if (isLoadingRef.current) return;
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        handleLoadMore();
+      }, 500);
+    };
+  }, [handleLoadMore]);
+
+  const onRefresh = useCallback(async () => {
+    if (isLoadingRef.current) return;
+    setRefreshing(true);
+    setCursorPoint(null);
+    setBadgeCursorPoint(null);
+    setHasMorePosts(true);
+    setHasMoreBadges(true);
+
+    if (showSocialPosts) {
+      await fetchPosts(true);
+    } else {
+      await fetchBadges(true);
+    }
+
+    setRefreshing(false);
+  }, [showSocialPosts, fetchPosts, fetchBadges]);
 
   const renderPostItem = ({ item }: { item: ISocialPost }) => {
     const file = item.files?.[0];
@@ -401,29 +473,14 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
     [showSocialPosts]
   );
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    setPage(1);
-    setHasMorePosts(true);
-    setHasMoreBadges(true);
-
-    if (showSocialPosts) {
-      await fetchPosts(1);
-    } else {
-      await fetchBadges(1);
-    }
-
-    setRefreshing(false);
-  }, [showSocialPosts, fetchPosts, fetchBadges]);
-
   return (
     <View className="flex-1 bg-feather-beige">
       <FlatList
         data={showSocialPosts ? posts : badges}
         renderItem={renderItem}
-        keyExtractor={(item) => item._id}
+        keyExtractor={(item) => item.id}
         numColumns={3}
-        onEndReached={handleLoadMore}
+        onEndReached={debouncedLoadMore}
         onEndReachedThreshold={0.7}
         refreshControl={
           <RefreshControl
@@ -478,9 +535,9 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
               <View className="mt-4 flex-row justify-between bg-white rounded-2xl p-4 shadow-md">
                 {profileStats.map((stat) => (
                   <TouchableOpacity
-                    onPress={() =>{
-                      getUserRelationships(stat.label)}
-                    } 
+                    onPress={() => {
+                      getUserRelationships(stat.label);
+                    }}
                     key={stat.label}
                     className="flex-1 items-center"
                   >
@@ -520,7 +577,8 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
                   ) : friendRequestPermission ? (
                     <TouchableOpacity
                       onPress={() => {
-                        profileActions("add-friend")}}
+                        profileActions("add-friend");
+                      }}
                       className="flex-1 flex-row items-center justify-center gap-1 py-2.5 px-4 rounded-3xl bg-yellow-warm border border-yellow-400"
                     >
                       <FontAwesome5
@@ -577,10 +635,9 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
                   {/* Chat Button - Only show if they are friends */}
                   {isInConnects && (
                     <TouchableOpacity
-                      onPress={() =>{
-                        openChat()
-                      } 
-                    }
+                      onPress={() => {
+                        openChat();
+                      }}
                       className="flex-row flex-1 items-center justify-center gap-1 py-2.5 px-4 rounded-3xl bg-yellow-warm border border-yellow-400"
                     >
                       <MaterialCommunityIcons
@@ -744,7 +801,7 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
             setSelectedPost(null);
           }}
           onDelete={() => {
-            setPosts((prev) => prev.filter((p) => p._id !== selectedPost._id));
+            setPosts((prev) => prev.filter((p) => p.id !== selectedPost.id));
             setIsPostModalVisible(false);
             setSelectedPost(null);
           }}
