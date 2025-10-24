@@ -86,7 +86,7 @@ export const useSocialPostEditStore = create<ISocialPostEdit>((set) => ({
     user: {
         username: "",
         name: "",
-        profileImg: "",
+        profile_img: "",
     },
     setId: (id) => set({ id: id }),
     setCaption: (caption: string) => {

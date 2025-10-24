@@ -32,7 +32,7 @@ const Edit = () => {
   const postId = useSocialPostEditStore((state) => state.id);
   const files = useSocialPostEditStore((state) => state.files);
   const caption = useSocialPostEditStore((state) => state.caption);
-  const user = useSocialPostEditStore((state) => state.userId);
+  const user = useSocialPostEditStore((state) => state.user);
   const reset = useSocialPostEditStore((state) => state.reset);
   const setCaption = useSocialPostEditStore((state) => state.setCaption);
 
@@ -115,11 +115,11 @@ const Edit = () => {
               onPress={() => router.push(`/userProfile/${user.username}`)}
               className="flex flex-row items-center gap-3"
             >
-              {user.profileImg && isValidUrl(user.profileImg) ? (
+              {user.profile_img && isValidUrl(user.profile_img) ? (
                 <View className="h-14 w-14 rounded-full overflow-hidden border-2 border-yellow-warm">
                   <Image
                     source={{
-                      uri: user.profileImg.toString(),
+                      uri: user.profile_img.toString(),
                     }}
                     className="h-full w-full"
                     resizeMode="cover"
