@@ -17,7 +17,7 @@ interface ISocialPost {
   dislikes: number;
   comments: number;
   user: IUser;
-  createdAt: string;
+  created_at: string;
   is_liked: boolean;
   is_disliked: boolean;
 }
