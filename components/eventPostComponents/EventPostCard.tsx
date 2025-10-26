@@ -131,19 +131,19 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
       }
 
       if (response.status === 200) {
-        if(action === "join"){
-           Toast.show({
-                  type: "success",
-                  text1: "Join request sent successfully",
-                  position: "top",
-                });
-        }
-        if(action === "start"){
+        if (action === "join") {
           Toast.show({
-                  type: "success",
-                  text1: "Started the Event!",
-                  position: "top",
-                });
+            type: "success",
+            text1: "Join request sent successfully",
+            position: "top",
+          });
+        }
+        if (action === "start") {
+          Toast.show({
+            type: "success",
+            text1: "Started the Event!",
+            position: "top",
+          });
         }
         if (onActionComplete) {
           onActionComplete();
@@ -152,11 +152,18 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
     } catch (error: any) {
       Toast.show({
         type: "error",
-        text1: error.response?.data?.message || "An error occurred. Please try again.",
+        text1:
+          error.response?.data?.message ||
+          "An error occurred. Please try again.",
         position: "top",
-      })
+      });
     }
   };
+
+  const now = new Date();
+  const departure = new Date(postData.eventPostData.departureDate);
+  const optout = new Date(postData.eventPostData.optOutDate);
+  const fourHoursAfter = new Date(departure.getTime() + 4 * 60 * 60 * 1000);
 
   return (
     <View className="rounded-2xl bg-feather-beige shadow-md p-4 gap-4 border border-gray-100">
@@ -198,19 +205,30 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
           </View>
         </TouchableOpacity>
         <View className="flex-1 items-end justify-center">
-          {new Date() < new Date(postData.eventPostData.optOutDate) ? (
-            <View className="bg-yellow-50 px-4 py-2 rounded-full border border-yellow-warm">
-              <Text className="font-poppinsSemiBold text-sm text-yellow-900">
-                {timeLeft} left to join
-              </Text>
-            </View>
-          ) : (
-            <View className="bg-gray-100 px-4 py-2 rounded-full">
-              <Text className="font-poppinsSemiBold text-sm text-gray-500 capitalize">
-                {postData.status}
-              </Text>
-            </View>
-          )}
+          {(() => {
+            let bgClass = "bg-gray-100";
+            let textClass = "text-gray-500";
+            let content = postData.status;
+
+            if (
+              postData.status !== "requested" &&
+              now < new Date(postData.eventPostData.optOutDate)
+            ) {
+              bgClass = "bg-yellow-50 border border-yellow-warm";
+              textClass = "text-yellow-900";
+              content = `${timeLeft} left to join`;
+            }
+
+            return (
+              <View className={`px-4 py-2 rounded-full ${bgClass}`}>
+                <Text
+                  className={`font-poppinsSemiBold text-sm ${textClass} capitalize`}
+                >
+                  {content}
+                </Text>
+              </View>
+            );
+          })()}
         </View>
       </View>
 
@@ -232,7 +250,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
           <View className="flex-row items-center bg-gray-100 px-3 py-2 rounded-full">
             <MaterialCommunityIcons name="calendar" size={16} color="#666" />
             <Text className="text-gray-700 ml-1 font-poppins">
-              {dateToString(new Date(postData.eventPostData.departureDate))}
+              {dateToString(departure)}
             </Text>
           </View>
           <View className="flex-row items-center bg-gray-100 px-3 py-2 rounded-full">
@@ -242,7 +260,7 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
               color="#666"
             />
             <Text className="text-gray-700 ml-1 font-poppins">
-              {timeTostring(new Date(postData.eventPostData.departureDate))}
+              {timeTostring(departure)}
             </Text>
           </View>
         </View>
@@ -263,27 +281,22 @@ const EventPostCard: FunctionComponent<EventPostCardProps> = ({
 
         {/* Event actions */}
         <View className="flex-row gap-2">
-          {postData.status === "opted" &&
-            new Date() < new Date(postData.eventPostData.optOutDate) && (
-              <TouchableOpacity
-                onPress={() => eventPostAction("leave")}
-                className="bg-red-warm rounded-full py-2 px-5 flex-row items-center shadow-sm"
+          {postData.status === "opted" && now < optout && (
+            <TouchableOpacity
+              onPress={() => eventPostAction("leave")}
+              className="bg-red-warm rounded-full py-2 px-5 flex-row items-center shadow-sm"
+            >
+              <Text
+                className="font-poppinsSemiBold text-feather-beige capitalize"
+                style={{ includeFontPadding: false }}
               >
-                <Text
-                  className="font-poppinsSemiBold text-feather-beige capitalize"
-                  style={{ includeFontPadding: false }}
-                >
-                  leave
-                </Text>
-              </TouchableOpacity>
-            )}
+                leave
+              </Text>
+            </TouchableOpacity>
+          )}
           {postData.status === "opted" &&
-            new Date(postData.eventPostData.departureDate) < new Date() &&
-            new Date() <
-              new Date(
-                new Date(postData.eventPostData.departureDate).getTime() +
-                  4 * 60 * 60 * 1000
-              ) && (
+            departure < now &&
+            now < fourHoursAfter && (
               <TouchableOpacity
                 onPress={() => eventPostAction("start")}
                 className="bg-green-warm rounded-full py-2 px-5 flex-row items-center shadow-sm"

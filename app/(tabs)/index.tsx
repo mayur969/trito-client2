@@ -99,12 +99,18 @@ const HomeScreen = () => {
 
         if (response.data.posts) {
           const feedPosts = response.data.posts;
-          const nativeAd = { type: "ad", id: `ad-${Date.now()}` };
+          // const nativeAd = { type: "ad", id: `ad-${Date.now()}` };
+
+          // setFeedPosts((prev) =>
+          //   shouldRefresh
+          //     ? [...feedPosts, nativeAd]
+          //     : [...prev, ...feedPosts, nativeAd]
+          // );
 
           setFeedPosts((prev) =>
             shouldRefresh
-              ? [...feedPosts, nativeAd]
-              : [...prev, ...feedPosts, nativeAd]
+              ? [...feedPosts]
+              : [...prev, ...feedPosts]
           );
           setHasMore(response.data.hasMore);
         } else {
@@ -208,14 +214,6 @@ const HomeScreen = () => {
     },
     []
   );
-
-  // const renderItem = useCallback(
-  //   ({ item }: { item: ISocialPost }) => (
-  //     <SocialPostCard post={item} isVisible={visiblePosts.has(item.id)} />
-  //   ),
-  //   [visiblePosts]
-  // );
-
   const renderItem = useCallback(
     ({ item }: { item: ISocialPost | { type: "ad"; id: string } }) => {
       // console.log(item)
@@ -223,6 +221,7 @@ const HomeScreen = () => {
       //   return <NativeComponent />;
       // }
 
+      console.log("\nItem: ", item)
       return (
         <SocialPostCard
           post={item as ISocialPost}
