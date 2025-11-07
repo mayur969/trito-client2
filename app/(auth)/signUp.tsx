@@ -267,7 +267,7 @@ const SignUp = () => {
                   onDateChange={handleDateChange}
                   initialDate={
                     new Date(
-                      new Date().setFullYear(new Date().getFullYear() - 16)
+                      new Date().setFullYear(new Date().getFullYear() - 18)
                     )
                   }
                 />
@@ -276,7 +276,7 @@ const SignUp = () => {
                 )}
               </View>
               <Text className="text-sm text-gray-500">
-                You must be at least 16 years old to sign up
+                You must be at least 18 years old to sign up
               </Text>
             </View>
 

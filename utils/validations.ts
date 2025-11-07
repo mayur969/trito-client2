@@ -70,8 +70,8 @@ export const RegisterFormValidations = (formData: FormData): ValidationResult =>
         if (isNaN(dobDate.getTime())) {
             newErrors.dob = "Invalid date format";
             isValid = false;
-        } else if (age < 16 || (age === 16 && !isBirthdayPassed)) {
-            newErrors.dob = "You must be at least 16 years old";
+        } else if (age < 18 || (age === 18 && !isBirthdayPassed)) {
+            newErrors.dob = "You must be at least 18 years old";
             isValid = false;
         }
     }
