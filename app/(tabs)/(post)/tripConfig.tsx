@@ -17,7 +17,7 @@ import DateTimePickerComponent from "@/components/DateTimePicker";
 import useEventPostStore from "@/store/eventPostStore";
 import useAuthStore from "@/store/authStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 
 type FormData = {
   eventName: string;
@@ -194,14 +194,14 @@ const tripConfig = () => {
               </Text>
             </TouchableOpacity>
             <Text className="font font-poppins text-black mt-4">
-              Please sign in to create new event posts.
+              Please sign in to host an event.
             </Text>
           </View>
         )}
 
         <View className="p-6 items-center">
           <Text className="font-poppins text-xl font-semibold text-gray-800">
-            Create a new event post
+            Host an Event
           </Text>
         </View>
         {/* Event Name */}

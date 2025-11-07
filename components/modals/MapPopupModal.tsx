@@ -19,7 +19,7 @@ import {
 } from "@/lib/location/placeService";
 import debounce from "lodash.debounce";
 import useGlobalStore from "@/store/globalStore";
-import { MaterialIcons } from "@expo/vector-icons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 type FormData = {
   search: string;

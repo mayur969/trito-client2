@@ -1,5 +1,5 @@
 import CustomBtn from "@/components/CustomBtn";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import { router } from "expo-router";
 import { FunctionComponent } from "react";
 import { TouchableOpacity, Text, View, ScrollView } from "react-native";

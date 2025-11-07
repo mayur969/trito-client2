@@ -1,13 +1,12 @@
 import * as Location from "expo-location";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { FunctionComponent, useEffect } from "react";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { FunctionComponent } from "react";
 import { View, Text, Image, TouchableOpacity, Alert } from "react-native";
 import { dateToString, timeTostring } from "@/utils/transform";
 import { useCountdown } from "@/hooks/useCountDown";
 import { router } from "expo-router";
 import { postApi } from "../../services/ApiService";
 import { apiEndpoints } from "../../constants/endPoints";
-import useGlobalStore from "@/store/globalStore";
 import useAuthStore from "@/store/authStore";
 import { isValidUrl } from "@/utils/validations";
 import {

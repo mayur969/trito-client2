@@ -3,7 +3,7 @@ import { apiEndpoints } from "@/constants/endPoints";
 import { ApiError, handleApiError, postApi } from "@/services/ApiService";
 import useEventPostStore from "@/store/eventPostStore";
 import { dateToString, timeTostring } from "@/utils/transform";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import { CommonActions } from "@react-navigation/native";
 import { router, useNavigation } from "expo-router";
 import { useState } from "react";

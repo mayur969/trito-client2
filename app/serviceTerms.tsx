@@ -3,7 +3,7 @@ import { WebView } from "react-native-webview";
 import { useEffect, useState } from "react";
 import { getApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 

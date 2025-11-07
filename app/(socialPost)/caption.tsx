@@ -9,7 +9,7 @@ import {
   Alert,
 } from "react-native";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import CustomBtn from "@/components/CustomBtn";
 import useSocialPostStore from "@/store/socialPostStore";
 import { SafeAreaView } from "react-native-safe-area-context";

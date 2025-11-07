@@ -1,9 +1,8 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { StackActions } from "@react-navigation/native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "expo-router";
-import { FunctionComponent, useEffect, useState } from "react";
-import { TouchableOpacity, View, Text, Image } from "react-native";
-import icon from "../../constants/images";
+import { FunctionComponent, useEffect } from "react";
+import { TouchableOpacity, View, Text } from "react-native";
 import CustomBtn from "../../components/CustomBtn";
 import { router } from "expo-router";
 

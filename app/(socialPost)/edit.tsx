@@ -4,9 +4,9 @@ import { apiEndpoints } from "@/constants/endPoints";
 import { patchApi } from "@/services/ApiService";
 import { useSocialPostEditStore } from "@/store/socialPostStore";
 import { isValidUrl } from "@/utils/validations";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { router } from "expo-router";
-import { FunctionComponent, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   KeyboardAvoidingView,
   TouchableOpacity,

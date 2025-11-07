@@ -1,11 +1,11 @@
 import ProfilePage from "@/screens/profileScreens/ProfilePage";
-import { SimpleLineIcons } from "@expo/vector-icons";
-import { View, Text, TouchableOpacity } from "react-native";
+import SimpleLineIcons from "@expo/vector-icons/SimpleLineIcons";
+import { View, TouchableOpacity } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import useUserStore from "@/store/userStore";
 import { apiEndpoints } from "@/constants/endPoints";
 import { getApi } from "@/services/ApiService";
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 
 const Profile = () => {
   const setUserData = useUserStore((state) => state.setUserData);

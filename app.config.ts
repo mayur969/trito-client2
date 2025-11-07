@@ -4,28 +4,28 @@ import { ExpoConfig, ConfigContext } from '@expo/config';
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "trito",
-  slug: "trito-social",
+  slug: "trito-prod",
   newArchEnabled: true,
   version: "1.0.0",
   orientation: "portrait",
-  icon: "./assets/images/icon.png",
+  icon: "./assets/images/app-icon.png",
   scheme: "trito",
   userInterfaceStyle: "automatic",
   splash: {
-    image: "./assets/images/splash.png",
+    image: "./assets/images/splash-icon.png",
     resizeMode: "contain",
-    backgroundColor: "#FDB833",
+    backgroundColor: "#FFDA3D",
   },
   ios: {
     supportsTablet: true,
-    bundleIdentifier: "app.tritosocial.trito",
+    bundleIdentifier: "app.trito.social",
     config: {
       googleMapsApiKey: process.env.GOOGLE_MAPS_IOS_API_KEY,
     },
     infoPlist: {
       CFBundleURLTypes: {
         CFBundleURLSchemes: [
-          "com.googleusercontent.apps.456175079765-cr6kdh4g9ecmjujfvs6m8rcr4d0e928f",
+          "com.googleusercontent.apps.514844732969-896iit8h4m0gph478ls2427vve1nlj2o"
         ],
       },
       NSLocationWhenInUseUsageDescription:
@@ -35,7 +35,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     adaptiveIcon: {
       foregroundImage: "./assets/images/adaptive-icon.png",
-      backgroundColor: "#ffffff",
+      backgroundColor: "#FFDA3D",
     },
     config: {
       googleMaps: {
@@ -43,17 +43,34 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     },
     softwareKeyboardLayoutMode: "pan",
-    package: "app.tritosocial.trito",
+    package: "app.trito.social",
     permissions: ["ACCESS_FINE_LOCATION"],
   },
   web: {
     bundler: "metro",
     output: "static",
-    favicon: "./assets/images/favicon.png",
   },
   plugins: [
     "expo-router",
     "expo-secure-store",
+    [
+      "expo-build-properties",
+      {
+        android: {
+          compileSdkVersion: 35,
+          targetSdkVersion: 35,
+          manifestApplication: {
+            supportsScreens: {
+              smallScreens: true,
+              normalScreens: true,
+              largeScreens: false,
+              xlargeScreens: false,
+              anyDensity: true
+            }
+          }
+        },
+      },
+    ],
     [
       "expo-image-picker",
       {
@@ -79,14 +96,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         supportsPictureInPicture: true,
       },
     ],
-    [
-      "react-native-google-mobile-ads",
-      {
-        "androidAppId": "ca-app-pub-4906365611060875~6731411333",
-        "iosAppId": "ca-app-pub-4906365611060875~9563238596"
-      }
-    ],
-    
   ],
 
   experiments: {
@@ -94,10 +103,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     eas: {
-      projectId: "f8764c0a-f693-4164-8fbb-688fb0cbed01",
+      projectId: "a25c254e-8682-4240-b755-21199d6003e1",
     },
     BACKEND_HOST_URL: process.env.BACKEND_HOST_URL,
-    SOCKETIO_HOST_URL: process.env.SOCKETIO_HOST_URL,
+    SOCKET_HOST_URL: process.env.SOCKET_HOST_URL,
     GOOGLE_ANDROID_CLIENT_ID: process.env.GOOGLE_ANDROID_CLIENT_ID,
     GOOGLE_IOS_CLIENT_ID: process.env.GOOGLE_IOS_CLIENT_ID,
     GOOGLE_WEB_CLIENT_ID: process.env.GOOGLE_WEB_CLIENT_ID,
@@ -105,4 +114,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     GOOGLE_MAPS_IOS_API_KEY: process.env.GOOGLE_MAPS_IOS_API_KEY,
   },
   jsEngine: "hermes",
+  updates: {
+    url: "https://u.expo.dev/a25c254e-8682-4240-b755-21199d6003e1"
+  },
+  runtimeVersion: {
+    policy: "appVersion"
+  }
 });

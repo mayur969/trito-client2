@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { View, TouchableOpacity, Alert } from "react-native";
 import { PanGestureHandler, State } from "react-native-gesture-handler";
 import Members from "./members";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import { BottomSheetRefProps } from "@/components/BottomSheet";
 import EventInfo from "./eventInfo";
 import { apiEndpoints } from "@/constants/endPoints";

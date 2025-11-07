@@ -18,7 +18,9 @@ import {
 } from "react-native";
 import { isValidUrl } from "@/utils/validations";
 import useAuthStore from "@/store/authStore";
-import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialIcons  from "@expo/vector-icons/MaterialIcons";
 import RelationshipUsersSheet from "@/components/userProfileComponents/RelationshipUsersSheet";
 import { apiEndpoints } from "@/constants/endPoints";
 import { postApi, getApi } from "@/services/ApiService";

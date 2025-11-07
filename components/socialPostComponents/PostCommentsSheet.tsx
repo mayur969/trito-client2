@@ -25,7 +25,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import useAuthStore from "@/store/authStore";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 
 interface User {
   name: string;

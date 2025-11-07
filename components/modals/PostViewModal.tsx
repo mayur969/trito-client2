@@ -1,11 +1,9 @@
 import {
   Modal,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
 import SocialPostCard from "../socialPostComponents/SocialPostCard";
-import { MaterialIcons } from "@expo/vector-icons";
 import { ScrollView } from "react-native-gesture-handler";
 
 const PostViewModal = ({

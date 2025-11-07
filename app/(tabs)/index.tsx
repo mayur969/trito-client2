@@ -1,6 +1,8 @@
 import { FlatList, Text, TouchableOpacity, View, Image } from "react-native";
 import { router } from "expo-router";
-import { Ionicons, Octicons, Feather } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import Octicons from "@expo/vector-icons/Octicons";
+import Feather from "@expo/vector-icons/Feather";
 import SocialPostCard from "@/components/socialPostComponents/SocialPostCard";
 import useAuthStore from "@/store/authStore";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -108,9 +110,7 @@ const HomeScreen = () => {
           // );
 
           setFeedPosts((prev) =>
-            shouldRefresh
-              ? [...feedPosts]
-              : [...prev, ...feedPosts]
+            shouldRefresh ? [...feedPosts] : [...prev, ...feedPosts]
           );
           setHasMore(response.data.hasMore);
         } else {
@@ -221,7 +221,7 @@ const HomeScreen = () => {
       //   return <NativeComponent />;
       // }
 
-      console.log("\nItem: ", item)
+      console.log("\nItem: ", item);
       return (
         <SocialPostCard
           post={item as ISocialPost}

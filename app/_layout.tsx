@@ -3,12 +3,12 @@ import "expo-router/entry";
 import { useFonts } from "expo-font";
 import { router, Stack, usePathname } from "expo-router";
 import { Alert, AppState, AppStateStatus, Linking, Platform, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";
 import "../app.css";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import useAuthStore from "@/store/authStore";
 import useGlobalStore from "@/store/globalStore";
@@ -90,9 +90,12 @@ const RootLayout = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <View className="flex-1 font-poppins">
+        <StatusBar backgroundColor="#FFFEFA" style="dark" />
         <Stack
           screenOptions={{
             statusBarStyle: "dark",
+            statusBarBackgroundColor: "#FFFEFA",
+            statusBarTranslucent: false,
             headerShown: false
           }}
         >
@@ -100,17 +103,9 @@ const RootLayout = () => {
           <Stack.Screen name="(auth)" />
           <Stack.Screen
             name="eventDetails/[id]"
-            // options={{
-            //   headerShadowVisible: false,
-            //   headerTitle: "",
-            // }}
           />
           <Stack.Screen
             name="userProfile/[username]"
-            // options={{
-            //   headerShadowVisible: false,
-            //   headerTitle: "",
-            // }}
           />
           <Stack.Screen name="serviceTerms" />
           <Stack.Screen name="privacyPolicy" />

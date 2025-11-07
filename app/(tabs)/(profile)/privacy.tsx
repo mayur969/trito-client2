@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import { router } from "expo-router";
 import { View, Text, TouchableOpacity, Pressable, Modal } from "react-native";
 import { useState, useEffect, useRef } from "react";

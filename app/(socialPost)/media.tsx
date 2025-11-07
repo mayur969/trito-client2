@@ -1,6 +1,7 @@
 import CustomBtn from "@/components/CustomBtn";
-import { PickedAsset, useImagePicker } from "@/hooks/useImagePicker";
-import { Fontisto, Ionicons } from "@expo/vector-icons";
+import { useImagePicker } from "@/hooks/useImagePicker";
+import Fontisto from "@expo/vector-icons/Fontisto";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Image, Alert, BackHandler } from "react-native";
 import PagerView from "react-native-pager-view";

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 // import * as AppleAuthentication from "expo-apple-authentication";
@@ -120,6 +120,7 @@ const SignIn = () => {
     iosClientId: Constants.expoConfig?.extra?.GOOGLE_IOS_CLIENT_ID,
     androidClientId: Constants.expoConfig?.extra?.GOOGLE_ANDROID_CLIENT_ID,
     webClientId: Constants.expoConfig?.extra?.GOOGLE_WEB_CLIENT_ID,
+    scopes: ["profile", "email"],
   });
 
   useEffect(() => {

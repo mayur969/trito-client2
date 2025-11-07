@@ -5,11 +5,9 @@ import { getApi } from "@/services/ApiService";
 import { isValidUrl } from "@/utils/validations";
 import useGlobalStore from "@/store/globalStore";
 import * as Location from "expo-location";
-import {
-  Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
-} from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { router } from "expo-router";
 import { useCallback, useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";

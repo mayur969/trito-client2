@@ -1,9 +1,10 @@
 import { apiEndpoints } from "@/constants/endPoints";
 import { getApi, postApi } from "@/services/ApiService";
 import { isValidUrl } from "@/utils/validations";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   Text,

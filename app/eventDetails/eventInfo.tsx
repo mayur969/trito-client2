@@ -5,7 +5,8 @@ import { ApiError, handleApiError, patchApi } from "@/services/ApiService";
 import useEventPostDetailsStore from "@/store/eventPostDetailsStore";
 import { Location } from "@/types/global";
 import { dateToString, timeTostring } from "@/utils/transform";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {

@@ -1,7 +1,7 @@
 import { FunctionComponent, useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { router, useNavigation } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import CustomBtn from "../../components/CustomBtn";
 import useAuthStore from "@/store/authStore";
 import axios from "axios";

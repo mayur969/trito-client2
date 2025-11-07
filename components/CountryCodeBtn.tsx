@@ -1,6 +1,6 @@
 import CountryCode from "@/services/CountryCode";
 import useAuthStore from "@/store/authStore";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";;
 import { useEffect, useState } from "react";
 import {
   Modal,

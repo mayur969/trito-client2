@@ -6,12 +6,10 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import {
-  FontAwesome6,
-  Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
-} from "@expo/vector-icons";
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import PagerView from "react-native-pager-view";
 import useAuthStore from "@/store/authStore";
 import { router, useFocusEffect } from "expo-router";

@@ -1,4 +1,5 @@
-import { Fontisto, Ionicons } from "@expo/vector-icons";
+import Fontisto from "@expo/vector-icons/Fontisto";
+import Ionicons  from "@expo/vector-icons/Ionicons";
 import { Modal, Text, TouchableOpacity, View } from "react-native";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useEffect } from "react";

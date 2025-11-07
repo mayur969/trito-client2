@@ -1,9 +1,7 @@
 import EventPostCard from "@/components/eventPostComponents/EventPostCard";
-import { router } from "expo-router";
 import { useEffect, useState, useCallback, useMemo, memo, useRef } from "react";
-import { Text, TouchableOpacity, View, FlatList } from "react-native";
+import { Text, View, FlatList } from "react-native";
 import { getApi } from "@/services/ApiService";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { apiEndpoints } from "@/constants/endPoints";
 

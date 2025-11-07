@@ -4,9 +4,10 @@ import { apiEndpoints } from "@/constants/endPoints";
 import { patchApi } from "@/services/ApiService";
 import useUserStore from "@/store/userStore";
 import { dateToString } from "@/utils/transform";
-import { Feather, Fontisto, Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   View,
   Text,

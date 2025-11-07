@@ -10,7 +10,7 @@ import {
 import useAuthStore from "@/store/authStore";
 import { dateToString } from "@/utils/transform";
 import { RegisterFormValidations } from "@/utils/validations";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { CommonActions } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
 import { useState } from "react";

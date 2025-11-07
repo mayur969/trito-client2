@@ -10,7 +10,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
-import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApi, postApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
@@ -179,12 +181,12 @@ const Chat = () => {
 
       setMessages((prev) => [message, ...prev]);
 
-       updateLastMessage(
-          chatId,
-          message.message_text,
-          message.created_at,
-          message.sender_username
-        );
+      updateLastMessage(
+        chatId,
+        message.message_text,
+        message.created_at,
+        message.sender_username
+      );
 
       setInputText("");
     } catch (err: any) {

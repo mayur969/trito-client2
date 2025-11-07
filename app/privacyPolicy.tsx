@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons  from "@expo/vector-icons/Ionicons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const PrivacyPolicyScreen = () => {
