@@ -52,7 +52,37 @@ const edit = () => {
     }
   };
 
-  const updateProfileDetails = async () => {
+  const updateProfileDetails = async (): Promise<boolean> => {
+     
+    if (!dob) {
+    Toast.show({ type: "error", text1: "Date of birth is required", position: "top" });
+    return false;
+  }
+    const dobDate = new Date(dob);
+    const today = new Date();
+    const age =
+      today.getFullYear() -
+      dobDate.getFullYear() -
+      (today <
+      new Date(today.getFullYear(), dobDate.getMonth(), dobDate.getDate())
+        ? 1
+        : 0);
+
+    if (isNaN(dobDate.getTime())) {
+      Toast.show({
+        type: "error",
+        text1: "Invalid date format",
+        position: "top",
+      });
+      return false;
+    } else if (age < 18) {
+      Toast.show({
+        type: "error",
+        text1: "You must be at least 18 years old",
+        position: "top",
+      });
+      return false;
+    }
 
     try {
       const response = await patchApi(apiEndpoints.user.editProfile, {
@@ -103,6 +133,8 @@ const edit = () => {
         text1: "Profile updated successfully",
         position: "top",
       });
+      return true;
+
     } catch (error: any) {
       Toast.show({
         type: "error",
@@ -110,6 +142,7 @@ const edit = () => {
         text2: error.message,
         position: "top",
       });
+      return false;
     }
   };
 
@@ -130,9 +163,11 @@ const edit = () => {
         {hasChanged && (
           <View className="px-4 py-1.5 rounded-full shadow-md bg-yellow-warm">
             <TouchableOpacity
-              onPress={() => {
-                updateProfileDetails();
-                router.back();
+              onPress={async () => {
+                const success = await updateProfileDetails();
+                if (success) {
+                  router.back();
+                }
               }}
             >
               <Text
@@ -264,7 +299,9 @@ const edit = () => {
             mode="date"
             display="spinner"
             onDateChange={handleDateChange}
-            initialDate={new Date(new Date().setFullYear(new Date().getFullYear() - 16))}
+            initialDate={
+              new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+            }
           />
         </View>
 
