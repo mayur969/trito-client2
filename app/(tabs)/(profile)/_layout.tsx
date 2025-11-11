@@ -16,6 +16,7 @@ const ProfileTabLayout = () => {
       <Stack.Screen name="profileMenu" />
       <Stack.Screen name="edit" />
       <Stack.Screen name="privacy" />
+      <Stack.Screen name="support" />
     </Stack>
   ) : (
     <NotLoggedIn />

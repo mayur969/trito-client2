@@ -1,25 +1,36 @@
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Platform } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
 const TabLayout = () => {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
   // const statusBarStyle = colorScheme === "dark" ? "dark" : "light";
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <StatusBar backgroundColor="#FFFEFA" style="dark" />
       <Tabs
         screenOptions={{
-          tabBarBackground: () => <View className="bg-feather-beige flex-1" />,
           tabBarIconStyle: {
             justifyContent: "center",
             alignItems: "center",
-            flex: 1,
+          },
+          tabBarStyle: {
+            backgroundColor: "#FFFEFA",
+            borderTopWidth: 0,
+            elevation: 0,
+            shadowOpacity: 0,
+            height: Platform.OS === "ios" ? 49 + insets.bottom : 60,
+            paddingBottom: Platform.OS === "ios" ? insets.bottom : 8,
+            paddingTop: 8,
+          },
+          tabBarItemStyle: {
+            paddingVertical: 4,
           },
           tabBarHideOnKeyboard: true,
           tabBarShowLabel: false,

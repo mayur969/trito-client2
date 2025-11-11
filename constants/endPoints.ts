@@ -24,7 +24,7 @@ export const apiEndpoints = {
         getFriends: "/users/friends/{userName}",                                //Query param- cursor
         getFriendRequests: "/users/friendRequests"
     },
-
+    
     eventPost: {
         createEventPost: "/event",
         getUserEventPosts: "/event/userPosts",                                  //Query param- type(past, current), cursor 
@@ -34,7 +34,7 @@ export const apiEndpoints = {
         getEventRequests: "/event/{eventId}/joinRequests",
         getPosts: "/event"                                                      //With params- searchText, lat, lon, searchRadius
     },
-
+    
     socialPost: {
         createPost: "/socialPost/create",
         uploadComplete: "/socialPost/uploadComplete",
@@ -49,13 +49,17 @@ export const apiEndpoints = {
         getPostComments: "/socialPost/{socialPostId}/comments",                 //Query param- cursor
         deleteComment: "/socialPost/comments/{commentId}"
     },
-
+    
     chats: {
         createChatGroup: "/chats/createGroup/{username}",
         leaveChatGroup: "/chats/leaveGroup/{chatGroupId}",
         getChatGroups: "/chats",
         getChats: "/chats/{chatGroupId}",                                       //Query param- cursor
         postMessage: "/chats/addMessage",
+    },
+    
+    support: {
+        reportUser: "support/report"
     },
 
     googleapi: {

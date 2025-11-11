@@ -24,6 +24,13 @@ const AuthLayout = () => {
             headerShadowVisible: false,
           }}
         />
+        <Stack.Screen
+          name="accountSuspended"
+          options={{
+            headerTitle: "",
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
     </>
   );

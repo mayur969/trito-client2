@@ -109,6 +109,23 @@ const profileMenu = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
+          onPress={() => router.push("/support")}
+          className="active:opacity-80"
+        >
+          <View className="flex flex-row justify-between items-center p-5 bg-white rounded-2xl shadow-md">
+            <View className="flex-row items-center">
+              <View className="bg-green-100 p-3 rounded-xl">
+                <Ionicons name="help-circle-outline" size={22} color="#666" />
+              </View>
+              <Text className="text-lg ml-4 text-gray-800 font-medium">
+                Help and Support
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#999" />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
           onPress={handleLogout}
           className="active:opacity-80 mt-auto"
         >

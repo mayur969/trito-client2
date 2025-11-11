@@ -186,7 +186,7 @@ const tripConfig = () => {
             className="absolute top-0 left-0 right-0 bottom-0 z-50 bg-white/80 items-center justify-center"
           >
             <TouchableOpacity
-              onPress={() => router.push("/signIn")}
+              onPress={() => router.replace("/signIn")}
               className="px-4 py-2 bg-yellow-warm rounded-full"
             >
               <Text className="font-poppinsSemiBold text-lg text-white">

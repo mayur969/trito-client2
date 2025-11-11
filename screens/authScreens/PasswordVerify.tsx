@@ -58,7 +58,40 @@ const PasswordVerify: FunctionComponent<PasswordVerifyProps> = ({ method }) => {
         router.replace("/(tabs)");
       }
     } catch (error) {
-      const errorMessage = handleApiError(error as ApiError);
+      const apiError = error as ApiError;
+      const errorCode = apiError.code || apiError.data?.errorCode;
+      const status = apiError.status;
+
+      console.log(apiError);
+      console.log(errorCode);
+      console.log(status)
+
+      // Redirect to account suspended/banned screen based on error details
+      const isSuspended =
+        errorCode === "ACCOUNT_SUSPENDED" ||
+        status === 423 ||
+        (apiError.message || "").toLowerCase().includes("suspend");
+
+      const isBanned =
+        errorCode === "ACCOUNT_BANNED" ||
+        status === 403 ||
+        (apiError.message || "").toLowerCase().includes("ban");
+
+      if (isSuspended || isBanned) {
+        const suspensionStartDate =
+          apiError.data?.suspensionStartDate || apiError.data?.suspendedAt || undefined;
+
+        router.replace({
+          pathname: "/(auth)/accountSuspended",
+          params: {
+            type: isBanned ? "banned" : "suspended",
+            ...(suspensionStartDate ? { suspensionStartDate } : {}),
+          },
+        });
+        return;
+      }
+
+      const errorMessage = handleApiError(apiError);
       setError(errorMessage);
     }
   };

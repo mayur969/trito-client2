@@ -20,7 +20,7 @@ import { isValidUrl } from "@/utils/validations";
 import useAuthStore from "@/store/authStore";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import MaterialIcons  from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import RelationshipUsersSheet from "@/components/userProfileComponents/RelationshipUsersSheet";
 import { apiEndpoints } from "@/constants/endPoints";
 import { postApi, getApi } from "@/services/ApiService";
@@ -522,6 +522,73 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
                     @{username}
                   </Text>
                 </View>
+
+                {isLoggedIn && profile === "searched" && (
+                  <View className="relative">
+                    <View className="p-1 rounded-full bg-yellow-warm">
+                      <TouchableOpacity
+                        onPress={() => setProfileMenu((prev) => !prev)}
+                        className="p-1"
+                      >
+                        <Ionicons
+                          name="ellipsis-horizontal"
+                          size={24}
+                          color={"#FFFEFA"}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    {/* Profile Menu Dropdown */}
+                    {profileMenu && (
+                      <>
+                        <TouchableOpacity
+                          className="fixed inset-0 z-10"
+                          onPress={() => setProfileMenu(false)}
+                        />
+                        <View className="absolute right-0 top-12 bg-white rounded-lg shadow-lg z-20 min-w-[120px] border border-gray-100">
+                          <TouchableOpacity
+                            className="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 flex-row items-center gap-2"
+                            onPress={() => {
+                              setProfileMenu(false);
+                              profileActions(isBlocked ? "unblock" : "block");
+                            }}
+                          >
+                            {isBlocked ? (
+                              <MaterialIcons
+                                name="check-circle"
+                                size={22}
+                                color="green"
+                              />
+                            ) : (
+                              <MaterialIcons name="block" size={22} color="red" />
+                            )}
+                            <Text
+                              className={`font-poppins text-sm ${
+                                isBlocked ? "text-gray-700" : "text-red-700"
+                              }`}
+                            >
+                              {isBlocked ? "Unblock User" : "Block User"}
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            className="px-4 py-3 hover:bg-gray-50 flex-row items-center gap-2"
+                            onPress={() => {
+                              setProfileMenu(false);
+                              router.push({
+                                pathname: "/support" as any,
+                                params: { reportedUsername: username },
+                              });
+                            }}
+                          >
+                            <MaterialIcons name="flag" size={22} color="orange" />
+                            <Text className="font-poppins text-sm text-gray-700">
+                              Report User
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </>
+                    )}
+                  </View>
+                )}
               </View>
 
               {/* Bio */}
@@ -655,57 +722,6 @@ const ProfilePage: FunctionComponent<profilePageProps> = ({
                       </Text>
                     </TouchableOpacity>
                   )}
-
-                  <View className="p-2 rounded-full bg-yellow-warm">
-                    <TouchableOpacity
-                      onPress={() => setProfileMenu((prev) => !prev)}
-                      className="p-1"
-                    >
-                      <Ionicons
-                        name="ellipsis-horizontal"
-                        size={24}
-                        color={"#FFFEFA"}
-                      />
-                    </TouchableOpacity>
-                    {profileMenu && (
-                      <>
-                        <TouchableOpacity
-                          // className="fixed inset-0 z-10"
-                          onPress={() => setProfileMenu(false)}
-                        />
-                        <View className="absolute right-0 top-16 bg-white rounded-lg shadow-lg z-20 min-w-[120px] border border-gray-100">
-                          <TouchableOpacity
-                            className="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 flex-row items-center gap-2"
-                            onPress={() => {
-                              setProfileMenu(false);
-                              profileActions(isBlocked ? "unblock" : "block");
-                            }}
-                          >
-                            {isBlocked ? (
-                              <MaterialIcons
-                                name="check-circle"
-                                size={22}
-                                color="green"
-                              />
-                            ) : (
-                              <MaterialIcons
-                                name="block"
-                                size={22}
-                                color="red"
-                              />
-                            )}
-                            <Text
-                              className={`font-poppins text-sm ${
-                                isBlocked ? "text-gray-700" : "text-red-700"
-                              }`}
-                            >
-                              {isBlocked ? "Unblock User" : "Block User"}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      </>
-                    )}
-                  </View>
                 </View>
               </View>
             )}
