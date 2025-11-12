@@ -155,17 +155,18 @@ export const handleApiError = (error: ApiError) => {
     case 401:
       if (errorCode === "INVALID_TOKEN") return "Your session has expired. Please log in again.";
       if (errorCode === "TOKEN_MISSING") return "Authentication token missing. Please log in.";
+      if (error.data?.error) return error.data?.error;
       return "Please log in to continue";
     case 403:
-      return error.data?.message || "You don't have permission to perform this action";
+      return error.data?.error || "You don't have permission to perform this action";
     case 404:
-      return error.data?.message || "The requested resource was not found";
+      return error.data?.error || "The requested resource was not found";
     case 422:
-      return error.data?.message || "Invalid input provided";
+      return error.data?.error || "Invalid input provided";
     case 429:
       return "Too many requests. Please try again later";
     case 500:
-      return error.data?.message || "Something went wrong on our end. Please try again later";
+      return error.data?.error || "Something went wrong on our end. Please try again later";
     default:
       return error.message || "An unexpected error occurred";
   }

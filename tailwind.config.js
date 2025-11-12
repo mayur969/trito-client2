@@ -25,5 +25,18 @@ module.exports = {
     },
   },
   plugins: [],
+  safelist: [
+    "px-3",
+    "px-4",
+    "py-2",
+    "items-center",
+    "rounded-3xl",
+    "absolute",
+    "shadow-md",
+    "top-4",
+    "left-4",
+    "right-4",
+    "z-10",
+  ]
 }
 

@@ -352,38 +352,40 @@ const SignUp = () => {
             {(signUpMethod === "email" || signUpMethod === "phone") && (
               <View className="gap-2">
                 <Text className="text-base font-medium">Password</Text>
-                <View
-                  className={`flex-row items-center bg-gray-50 border ${
-                    focusedInput === "password"
-                      ? "border-black"
-                      : "border-gray-200"
-                  } rounded-xl px-4`}
-                >
-                  <TextInput
-                    placeholder="Create a password"
-                    secureTextEntry={!isPasswordVisible}
-                    value={formData.password}
-                    onChangeText={(value) => {
-                      setErrors((prev) => ({
-                        ...prev,
-                        password: "",
-                      }));
-                      handleChange("password", value);
-                    }}
-                    onFocus={() => setFocusedInput("password")}
-                    onBlur={() => setFocusedInput("")}
-                    className="flex-1 text-base"
-                  />
-                  <TouchableOpacity
-                    onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                    className="pl-3"
+                <View className="mb-4">
+                  <View
+                    className={`flex-row items-center bg-gray-50 border rounded-xl pr-3  shadow-sm ${
+                      focusedInput === "password"
+                        ? "border-black"
+                        : "border-gray-200"
+                    } `}
                   >
-                    <Ionicons
-                      name={isPasswordVisible ? "eye-off" : "eye"}
-                      size={20}
-                      color="#666"
+                    <TextInput
+                      placeholder="Set your password"
+                      secureTextEntry={!isPasswordVisible}
+                      value={formData.password}
+                      onChangeText={(value) => {
+                        setErrors((prev) => ({
+                          ...prev,
+                          password: "",
+                        }));
+                        handleChange("password", value);
+                      }}
+                      onFocus={() => setFocusedInput("password")}
+                      onBlur={() => setFocusedInput("")}
+                      className="flex-1 text-base px-4 py-4"
                     />
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                      className="pl-3"
+                    >
+                      <Ionicons
+                        name={isPasswordVisible ? "eye-off" : "eye"}
+                        size={20}
+                        color="#666"
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
                 {errors.password && (
                   <Text className="text-red-500 text-sm">

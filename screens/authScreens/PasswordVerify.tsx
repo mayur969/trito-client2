@@ -4,10 +4,8 @@ import { router, useNavigation } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";;
 import CustomBtn from "../../components/CustomBtn";
 import useAuthStore from "@/store/authStore";
-import axios from "axios";
 import { ApiError, handleApiError, postApi } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
-import { CommonActions } from "@react-navigation/native";
 
 type PasswordVerifyProps = {
   method: string;
@@ -61,10 +59,6 @@ const PasswordVerify: FunctionComponent<PasswordVerifyProps> = ({ method }) => {
       const apiError = error as ApiError;
       const errorCode = apiError.code || apiError.data?.errorCode;
       const status = apiError.status;
-
-      console.log(apiError);
-      console.log(errorCode);
-      console.log(status)
 
       // Redirect to account suspended/banned screen based on error details
       const isSuspended =

@@ -152,7 +152,7 @@ const MapPopupModal = ({
                   <>
                     <TextInput
                       ref={inputRef}
-                      placeholder="Search destination of a event"
+                      placeholder="Search destination of an event"
                       className="flex-1 text-lg"
                       value={value}
                       numberOfLines={1}

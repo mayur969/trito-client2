@@ -166,111 +166,117 @@ const Destination = () => {
       <View className="flex-1 bg-feather-beige">
         <View className="bg-gray-100 rounded-lg flex-1 relative">
           {/* Search Bar */}
-          <View className="flex-row bg-white px-3 py-2 items-center rounded-3xl absolute shadow-md top-4 left-4 right-4 z-10">
-            <Controller
-              control={control}
-              name="search"
-              render={({
-                field: { onChange, value },
-                fieldState: { error },
-              }) => (
-                <>
-                  <TextInput
-                    ref={inputRef}
-                    placeholder="Search destination of a event"
-                    className="flex-1 text-lg"
-                    value={value}
-                    onChangeText={(text) => {
-                      onChange(text);
-                      fetchSuggestions(text);
-                    }}
-                  />
+          <View
+            className="absolute top-4 left-4 right-4 z-10"
+            // style={{ paddingHorizontal: 12, paddingVertical: 8 }}
+          >
+            <View className="flex-row items-center bg-white rounded-3xl shadow-md">
+              <Controller
+                control={control}
+                name="search"
+                render={({
+                  field: { onChange, value },
+                  fieldState: { error },
+                }) => (
+                  <>
+                    <TextInput
+                      ref={inputRef}
+                      placeholder="Search destination of an event"
+                      className="flex-1 text-lg p-4"
+                      value={value}
+                      onChangeText={(text) => {
+                        onChange(text);
+                        fetchSuggestions(text);
+                      }}
+                    />
 
-                  {/* Suggestions List  */}
-                  {suggestions.length > 0 && (
-                    <View
-                      pointerEvents="box-none"
-                      className="absolute top-16 left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-30"
-                    >
-                      {/* Invisible backdrop to catch touches */}
-                      <TouchableWithoutFeedback
-                        onPress={() => {
-                          setSuggestions([]);
-                          Keyboard.dismiss();
-                        }}
-                      >
-                        <View
-                          className="absolute -top-20 -left-4 -right-4 -bottom-96 z-20"
-                          pointerEvents="auto"
-                        />
-                      </TouchableWithoutFeedback>
-
-                      {/* Suggestions container */}
+                    {/* Suggestions List  */}
+                    {suggestions.length > 0 && (
                       <View
-                        pointerEvents="auto"
-                        className="bg-white border border-gray-200 rounded-lg shadow-lg z-30"
-                        onStartShouldSetResponder={() => true}
-                        onResponderGrant={() => {
-                          setIsSelectingSuggestion(true);
-                        }}
-                        onResponderRelease={() => {
-                          setTimeout(
-                            () => setIsSelectingSuggestion(false),
-                            100
-                          );
-                        }}
+                        pointerEvents="box-none"
+                        className="absolute top-16 left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-30"
                       >
-                        <FlatList
-                          keyboardShouldPersistTaps="handled"
-                          data={suggestions}
-                          keyExtractor={(item) => item.place_id}
-                          renderItem={({ item, index }) => (
-                            <Pressable
-                              onPress={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
-                                Keyboard.dismiss();
-                                handlePlaceDetails(item.place_id);
-                              }}
-                              onPressIn={() => setIsSelectingSuggestion(true)}
-                              className={`px-4 py-3 flex-row items-center border-b border-gray-200 rounded-b-md ${
-                                index === suggestions.length - 1
-                                  ? "rounded-b-lg"
-                                  : ""
-                              }`}
-                              android_ripple={{ color: '#f3f4f6' }}
-                            >
-                              <View className="mr-3">
-                                <MaterialIcons
-                                  name="location-on"
-                                  size={20}
-                                  color="#666"
-                                />
-                              </View>
-                              <View className="flex-1">
-                                <Text className="font-poppinsSemiBold text-gray-800 text-sm">
-                                  {item.structured_formatting?.main_text || ""}
-                                </Text>
-                                <Text className="font-poppins text-gray-500 text-xs">
-                                  {item.structured_formatting?.secondary_text ||
-                                    ""}
-                                </Text>
-                              </View>
-                            </Pressable>
-                          )}
-                        />
-                      </View>
-                    </View>
-                  )}
+                        {/* Invisible backdrop to catch touches */}
+                        <TouchableWithoutFeedback
+                          onPress={() => {
+                            setSuggestions([]);
+                            Keyboard.dismiss();
+                          }}
+                        >
+                          <View
+                            className="absolute -top-20 -left-4 -right-4 -bottom-96 z-20"
+                            pointerEvents="auto"
+                          />
+                        </TouchableWithoutFeedback>
 
-                  {error && (
-                    <Text className="text-red-500 text-sm mt-1">
-                      {error.message}
-                    </Text>
-                  )}
-                </>
-              )}
-            />
+                        {/* Suggestions container */}
+                        <View
+                          pointerEvents="auto"
+                          className="bg-white border border-gray-200 rounded-lg shadow-lg z-30"
+                          onStartShouldSetResponder={() => true}
+                          onResponderGrant={() => {
+                            setIsSelectingSuggestion(true);
+                          }}
+                          onResponderRelease={() => {
+                            setTimeout(
+                              () => setIsSelectingSuggestion(false),
+                              100
+                            );
+                          }}
+                        >
+                          <FlatList
+                            keyboardShouldPersistTaps="handled"
+                            data={suggestions}
+                            keyExtractor={(item) => item.place_id}
+                            renderItem={({ item, index }) => (
+                              <Pressable
+                                onPress={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  Keyboard.dismiss();
+                                  handlePlaceDetails(item.place_id);
+                                }}
+                                onPressIn={() => setIsSelectingSuggestion(true)}
+                                className={`px-4 py-3 flex-row items-center border-b border-gray-200 rounded-b-md ${
+                                  index === suggestions.length - 1
+                                    ? "rounded-b-lg"
+                                    : ""
+                                }`}
+                                android_ripple={{ color: "#f3f4f6" }}
+                              >
+                                <View className="mr-3">
+                                  <MaterialIcons
+                                    name="location-on"
+                                    size={20}
+                                    color="#666"
+                                  />
+                                </View>
+                                <View className="flex-1">
+                                  <Text className="font-poppinsSemiBold text-gray-800 text-sm">
+                                    {item.structured_formatting?.main_text ||
+                                      ""}
+                                  </Text>
+                                  <Text className="font-poppins text-gray-500 text-xs">
+                                    {item.structured_formatting
+                                      ?.secondary_text || ""}
+                                  </Text>
+                                </View>
+                              </Pressable>
+                            )}
+                          />
+                        </View>
+                      </View>
+                    )}
+
+                    {error && (
+                      <Text className="text-red-500 text-sm mt-1">
+                        {error.message}
+                      </Text>
+                    )}
+                  </>
+                )}
+              />
+            </View>
           </View>
 
           <MapView

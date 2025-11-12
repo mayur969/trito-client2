@@ -12,7 +12,10 @@ const TabLayout = () => {
   // const statusBarStyle = colorScheme === "dark" ? "dark" : "light";
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: "#FFFEFA" }}
+      edges={["top"]}
+    >
       <StatusBar backgroundColor="#FFFEFA" style="dark" />
       <Tabs
         screenOptions={{
