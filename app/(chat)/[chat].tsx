@@ -14,7 +14,7 @@ import Feather from "@expo/vector-icons/Feather";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getApi, postApi } from "@/services/ApiService";
+import { getApi, postApi, ApiError } from "@/services/ApiService";
 import { apiEndpoints } from "@/constants/endPoints";
 import useChatGroupStore, { ChatUser } from "@/store/chatStore";
 import useAuthStore from "@/store/authStore";
@@ -157,7 +157,10 @@ const Chat = () => {
   }, [chatId, cursor, hasMore, messages]);
 
   useEffect(() => {
-    fetchMessages();
+    const authState = useAuthStore.getState();
+    if (authState.isLoggedIn && authState.userInfo) {
+      fetchMessages();
+    }
   }, [fetchMessages]);
 
   const handleLoadMore = useCallback(() => {

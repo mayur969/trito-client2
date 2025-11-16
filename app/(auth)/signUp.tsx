@@ -163,6 +163,7 @@ const SignUp = () => {
                     ...prev,
                     name: "",
                   }));
+                  setApiError("");
                 }}
                 onFocus={() => setFocusedInput("name")}
                 onBlur={() => setFocusedInput("")}
@@ -192,6 +193,7 @@ const SignUp = () => {
                       username: "",
                     }));
                     setUserNameCheck("ideal");
+                    setApiError("");
                   }}
                   onFocus={() => {
                     setFocusedInput("username");
@@ -247,6 +249,7 @@ const SignUp = () => {
                       ...prev,
                       dob: "",
                     }));
+                    setApiError("");
                   }}
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3"
                 >
@@ -294,6 +297,7 @@ const SignUp = () => {
                         ...prev,
                         gender: "",
                       }));
+                      setApiError("");
                     }}
                     className={`flex-1 flex-row items-center justify-center py-3 rounded-xl ${
                       formData.gender === option.toLowerCase()
@@ -331,6 +335,7 @@ const SignUp = () => {
                       ...prev,
                       email: "",
                     }));
+                    setApiError("");
                   }}
                   onFocus={() => setFocusedInput("email")}
                   onBlur={() => setFocusedInput("")}
@@ -370,6 +375,7 @@ const SignUp = () => {
                           password: "",
                         }));
                         handleChange("password", value);
+                        setApiError("");
                       }}
                       onFocus={() => setFocusedInput("password")}
                       onBlur={() => setFocusedInput("")}

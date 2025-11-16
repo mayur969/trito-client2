@@ -115,7 +115,10 @@ const PasswordVerify: FunctionComponent<PasswordVerifyProps> = ({ method }) => {
             placeholder="Enter your password"
             secureTextEntry={!isPasswordVisible}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              setError("");
+            }}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             className="flex-1 text-base"

@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 // import * as AppleAuthentication from "expo-apple-authentication";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Text,
   TouchableOpacity,
@@ -49,9 +49,13 @@ const SignIn = () => {
       //   break;
       case "Email":
         setSignUpMethod("email");
+        setSignUpInput("phone", "");
+        setErrors({});
         break;
       case "Phone":
         setSignUpMethod("phone");
+        setSignUpInput("email", "");
+        setErrors({});
         break;
     }
   };
@@ -123,22 +127,7 @@ const SignIn = () => {
     scopes: ["profile", "email"],
   });
 
-  useEffect(() => {
-    if (response?.type === "success") {
-      const { authentication } = response;
-
-      if (authentication) {
-        sendTokenToBackend(authentication.accessToken);
-      }
-    } else if (response?.type === "error") {
-      setErrors((prev) => ({
-        ...prev,
-        api: "Google sign-in failed. Please try again.",
-      }));
-    }
-  }, [response]);
-
-  const sendTokenToBackend = async (token: string) => {
+  const sendTokenToBackend = useCallback(async (token: string) => {
     try {
       const response = await postApi(apiEndpoints.auth.oAuth, {
         token,
@@ -147,20 +136,56 @@ const SignIn = () => {
       });
 
       if (!response.data.accountRegistered) {
-        router.push("/signUp");
-      } else if (response.data.accountRegistered) {
-        router.push({
+        router.replace("/signUp");
+      } else {
+        console.log(response)
+        router.replace({
           pathname: "/authenticate",
           params: {
             authenticateState: "accountExists",
             signedUpMethod: response.data.signedUpMethod,
+            name: response.data.userData.name,
+            email: response.data.userData.email,
+            phone: response.data.userData.phone
           },
         });
       }
     } catch (error) {
-      console.error("Error sending token to backend:", error);
+      const apiError = error as ApiError;
+      setErrors((prev) => ({
+        ...prev,
+        api: handleApiError(apiError) || "Failed to authenticate with Google. Please try again.",
+      }));
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!response) {
+      return;
+    }
+
+    if (response.type === "success") {
+      const { authentication } = response;
+
+      if (authentication?.accessToken) {
+        sendTokenToBackend(authentication.accessToken);
+      } else {
+        setErrors((prev) => ({
+          ...prev,
+          api: "Failed to get authentication token. Please try again.",
+        }));
+      }
+    } else if (response.type === "error") {
+      setErrors((prev) => ({
+        ...prev,
+        api: "Google sign-in failed. Please try again.",
+      }));
+    } else if (response.type === "cancel" || response.type === "dismiss") {
+      console.log("User cancelled Google sign-in");
+    } else {
+      console.log("Unknown response type:", response.type);
+    }
+  }, [response, sendTokenToBackend]);
 
   const handleGoogleSignIn = async () => {
     setSignUpMethod("google");
@@ -248,7 +273,11 @@ const SignIn = () => {
               {/* Email/Phone Toggle */}
               <View className="flex-row justify-center space-x-4 mb-6">
                 <TouchableOpacity
-                  onPress={() => setSignUpMethod("email")}
+                  onPress={() => {
+                    setSignUpMethod("email");
+                    setSignUpInput("phone", "");
+                    setErrors({});
+                  }}
                   className={`px-4 py-2 rounded-full ${
                     signUpMethod === "email" ? "bg-gray-100" : ""
                   }`}
@@ -262,7 +291,11 @@ const SignIn = () => {
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => setSignUpMethod("phone")}
+                  onPress={() => {
+                    setSignUpMethod("phone");
+                    setSignUpInput("email", "");
+                    setErrors({});
+                  }}
                   className={`px-4 py-2 rounded-full ${
                     signUpMethod === "phone" ? "bg-gray-100" : ""
                   }`}

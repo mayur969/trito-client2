@@ -57,12 +57,12 @@ const AccountExists: FunctionComponent<AccountExistsProps> = ({
 
         {/* Description */}
         <Text className="text-base text-gray-600 text-center px-4">
-          Looks like you already have an account on Trito with {method} Sign In
+          Looks like you already have an account on trito with <Text className="text-base text-black font-poppinsBold">{method}</Text> Sign In
         </Text>
 
         {/* User Info Card */}
-        <View className="bg-gray-50 w-full rounded-xl p-4 space-y-2">
-          <Text className="text-base font-medium">{name}</Text>
+        <View className="bg-gray-100 w-full mt-4 items-center rounded-xl p-4 space-y-2">
+          <Text className="text-lg font-medium capitalize">{name}</Text>
           <Text className="text-gray-600">{method === "phone" ? phone : email}</Text>
         </View>
 
@@ -78,7 +78,7 @@ const AccountExists: FunctionComponent<AccountExistsProps> = ({
 
         {/* Timer Text */}
         <Text className="text-sm text-gray-500 text-center mt-6">
-          You will be automatically redirected to Sign In page in 5 seconds
+          You will be automatically redirected to Sign In page in 10 seconds
         </Text>
       </View>
     </View>
